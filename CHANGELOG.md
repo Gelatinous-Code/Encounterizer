@@ -5,9 +5,7 @@
 
 ### Bug Fixes
 
-* **deps:** align Next.js with OpenNext peer requirements ([9252b4b](https://github.com/Gelatinous-Code/Encounterizer/commit/9252b4b5aaeacf47bbac8377a9bee70519bf2bfe))
-* **deps:** revert Next 16.4.5 bump that breaks auth on Workers ([79335ad](https://github.com/Gelatinous-Code/Encounterizer/commit/79335adab53b6e14725226c953104833e72aae05))
-* **deps:** revert Next 16.4.5 bump that breaks auth on Workers ([5bb1a85](https://github.com/Gelatinous-Code/Encounterizer/commit/5bb1a85bda811d9f504c88fa3c35638b611b563f)), closes [#303](https://github.com/Gelatinous-Code/Encounterizer/issues/303)
+* **deps:** revert Next 16.4.5 bump that breaks auth on Workers ([5bb1a85](https://github.com/Gelatinous-Code/Encounterizer/commit/5bb1a85bda811d9f504c88fa3c35638b611b563f)); restores `next ~16.3.8` and `@opennextjs/cloudflare ~1.20.11` (see [#303](https://github.com/Gelatinous-Code/Encounterizer/issues/303))
 
 ## [1.4.3](https://github.com/Gelatinous-Code/Encounterizer/compare/v1.4.2...v1.4.3) (2026-12-03)
 

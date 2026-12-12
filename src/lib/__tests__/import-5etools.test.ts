@@ -98,6 +98,22 @@ describe('convert5eToolsMonster on verbatim SRD 5.2.1 entries', () => {
     expect(aboleth.legendary?.actions.length).toBeGreaterThan(0);
   });
 
+  it('keeps 2024 lair XP and lair legendary action uses', () => {
+    const dragon = convert5eToolsMonster(fixtureMonster('Adult Black Dragon'));
+    expect(dragon.xp).toBe(11500);
+    expect(dragon.xpLair).toBe(13000);
+    expect(dragon.legendary?.actionsPerRound).toBe(3);
+    expect(dragon.legendary?.actionsPerRoundLair).toBe(4);
+    expect(dragon.legendary?.description).toContain('Legendary Action Uses: 3 (4 in Lair)');
+    expect(dragon.legendary?.description).toContain('start of each of its turns');
+  });
+
+  it('omits lair values for creatures without a lair', () => {
+    const goblin = convert5eToolsMonster(fixtureMonster('Goblin Warrior'));
+    expect(goblin.xpLair).toBeUndefined();
+    expect(goblin.legendary).toBeUndefined();
+  });
+
   it('parses the structured 2024 spellcasting block', () => {
     const dragon = convert5eToolsMonster(fixtureMonster('Adult Black Dragon'));
     expect(dragon.hasSpellcasting).toBe(true);

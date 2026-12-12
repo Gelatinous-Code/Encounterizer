@@ -206,7 +206,11 @@ export function validateMonster(input: unknown): ValidateResult {
       actionsPerRound:
         (isRecord(input.legendary) ? asFiniteNumber(input.legendary.actionsPerRound) : undefined) ?? 3,
     };
+    const lairUses = isRecord(input.legendary) ? asFiniteNumber(input.legendary.actionsPerRoundLair) : undefined;
+    if (lairUses !== undefined && lairUses > 0) monster.legendary.actionsPerRoundLair = Math.round(lairUses);
   }
+  const xpLair = asFiniteNumber(input.xpLair);
+  if (xpLair !== undefined && xpLair > 0) monster.xpLair = xpLair;
   if (normalizeActions(input.specialAbilities).length > 0) {
     monster.specialAbilities = normalizeActions(input.specialAbilities);
   }

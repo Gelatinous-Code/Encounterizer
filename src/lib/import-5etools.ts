@@ -328,11 +328,12 @@ function parseSpeed(raw: FiveEToolsMonster['speed']): Speed {
   return speed;
 }
 
-function parseCR(raw: FiveEToolsMonster['cr']): { cr: number; hasLairCR: boolean } {
+function parseCR(raw: FiveEToolsMonster['cr']): { cr: number; hasLairCR: boolean; xpLair?: number } {
   if (raw === undefined) return { cr: 0, hasLairCR: false };
 
   let crStr: string;
   let hasLairCR = false;
+  let xpLair: number | undefined;
 
   if (typeof raw === 'string') {
     crStr = raw;
@@ -340,9 +341,24 @@ function parseCR(raw: FiveEToolsMonster['cr']): { cr: number; hasLairCR: boolean
     crStr = raw.cr;
     // 2024 data uses xpLair; older data used a lair CR string.
     hasLairCR = raw.lair !== undefined || raw.xpLair !== undefined;
+    if (typeof raw.xpLair === 'number' && Number.isFinite(raw.xpLair) && raw.xpLair > 0) {
+      xpLair = raw.xpLair;
+    } else if (typeof raw.lair === 'string') {
+      xpLair = CR_XP[crStringToNumber(raw.lair)];
+    }
   }
 
-  return { cr: crStringToNumber(crStr), hasLairCR };
+  return { cr: crStringToNumber(crStr), hasLairCR, ...(xpLair !== undefined ? { xpLair } : {}) };
+}
+
+function positiveInt(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : undefined;
+}
+
+/** 2024 preamble wording, with the lair bonus when the stat block has one. */
+export function legendaryPreamble(uses: number, lairUses?: number): string {
+  const count = lairUses !== undefined && lairUses !== uses ? `${uses} (${lairUses} in Lair)` : `${uses}`;
+  return `Legendary Action Uses: ${count}. Immediately after another creature's turn, the creature can expend a use to take one of the following actions. The creature regains all expended uses at the start of each of its turns.`;
 }
 
 function crStringToNumber(cr: string): number {
@@ -720,7 +736,7 @@ export function convert5eToolsMonster(raw: FiveEToolsMonster, opts: ConvertOptio
   const armor = parseAC(raw.ac);
   const { hitPoints, hitDice } = parseHP(raw.hp);
   const speed = parseSpeed(raw.speed);
-  const { cr, hasLairCR } = parseCR(raw.cr);
+  const { cr, hasLairCR, xpLair } = parseCR(raw.cr);
   const source = opts.forceSource ?? parseSource(raw.source);
   const environments = parseEnvironments(raw.environment);
 
@@ -746,11 +762,14 @@ export function convert5eToolsMonster(raw: FiveEToolsMonster, opts: ConvertOptio
   // Legendary detail
   let legendary: LegendaryDetail | undefined;
   if (legendaryActions.length > 0) {
+    const uses = positiveInt(raw.legendaryActions) ?? 3;
+    const lairUses = positiveInt(raw.legendaryActionsLair);
     legendary = {
-      description: 'The creature can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature\'s turn. The creature regains spent legendary actions at the start of its turn.',
+      description: legendaryPreamble(uses, lairUses),
       actions: legendaryActions,
-      actionsPerRound: 3,
+      actionsPerRound: uses,
     };
+    if (lairUses !== undefined && lairUses !== uses) legendary.actionsPerRoundLair = lairUses;
   }
 
   // Spellcasting: 2024 data carries a structured top-level array; the text
@@ -827,6 +846,7 @@ export function convert5eToolsMonster(raw: FiveEToolsMonster, opts: ConvertOptio
   };
 
   if (sizes.length > 1) monster.sizeOptions = sizes;
+  if (xpLair !== undefined && xpLair !== monster.xp) monster.xpLair = xpLair;
 
   if (subtype) monster.subtype = subtype;
   if (savingThrows) monster.savingThrows = savingThrows;

@@ -116,6 +116,9 @@ export interface LegendaryDetail {
   description: string;       // preamble
   actions: MonsterAction[];
   actionsPerRound: number;   // typically 3
+  /** 2024 stat blocks: uses when the fight happens in the creature's lair
+   *  (e.g. "3 (4 in Lair)"). Absent when the lair grants no extra use. */
+  actionsPerRoundLair?: number;
 }
 
 export interface SpellcastingDetail {
@@ -152,6 +155,9 @@ export interface Monster {
   challengeRating: number;
   proficiencyBonus: number;
   xp: number;
+  /** 2024 stat blocks: XP when the creature is fought in its lair
+   *  (e.g. "XP 11,500, or 13,000 in lair"). */
+  xpLair?: number;
 
   // Damage & condition relations — structured for filtering
   damageVulnerabilities: DamageType[];
@@ -299,6 +305,9 @@ export interface EncounterMonster {
   /** Recipe role retained after slot filling so table notes can name the
    *  intended job even when the same stat block fills more than one slot. */
   recipeRole?: string;
+  /** The DM marked this creature as fought in its lair: lair XP counts toward
+   *  the budget and it gains its lair legendary action uses. */
+  inLair?: boolean;
 }
 
 export type EncounterBeatTrigger =
@@ -467,6 +476,10 @@ export interface FiveEToolsMonster {
   bonus?: Array<{ name?: string; entries?: unknown }>;
   reaction?: Array<{ name?: string; entries?: unknown }>;
   legendary?: Array<{ name?: string; entries?: unknown }>;
+  /** Legendary action uses; 3 when absent. */
+  legendaryActions?: number;
+  /** 2024 data: legendary action uses in the creature's lair. */
+  legendaryActionsLair?: number;
   mythic?: Array<{ name?: string; entries?: unknown }>;
   lair?: unknown[];
   /** Structured spellcasting blocks (2024 format) */

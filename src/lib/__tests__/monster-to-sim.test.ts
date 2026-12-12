@@ -65,6 +65,8 @@ describe('monsterToSimMonster against the real bestiary', () => {
 
     expect(sim.legendary).toBeDefined();
     expect(sim.legendary!.perRound).toBe(3);
+    const lairSim = monsterToSimMonster(realMonster('Adult Black Dragon'), 0, 1, { inLair: true });
+    expect(lairSim.legendary!.perRound).toBe(4);
     expect(sim.legendary!.actions.length).toBeGreaterThan(0);
 
     expect(sim.saves.dex).toBe(7); // proficient save from the stat block

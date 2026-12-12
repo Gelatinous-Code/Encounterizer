@@ -178,6 +178,9 @@ function copyCompleteMonsterDetails(
     complete.legendary = cloneJson({
       description: input.legendary.description,
       actionsPerRound: input.legendary.actionsPerRound,
+      ...(isFiniteNumber(input.legendary.actionsPerRoundLair) && input.legendary.actionsPerRoundLair > 0
+        ? { actionsPerRoundLair: input.legendary.actionsPerRoundLair }
+        : {}),
       actions: input.legendary.actions,
     });
   }

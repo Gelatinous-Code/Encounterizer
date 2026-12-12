@@ -75,7 +75,7 @@ export function monsterToMarkdown(monster: Monster): string {
     `| ${abilityOrder.map((ability) => `${monster.abilities[ability]} (${abilityModifier(monster.abilities[ability])})`).join(' | ')} |`,
     '',
     ...details.flatMap((line) => [line, '']),
-    `**Challenge** ${challengeRatingLabel(monster.challengeRating)} (${monster.xp.toLocaleString('en-US')} XP)`,
+    `**Challenge** ${challengeRatingLabel(monster.challengeRating)} (${monster.xp.toLocaleString('en-US')} XP${monster.xpLair !== undefined ? `, or ${monster.xpLair.toLocaleString('en-US')} in lair` : ''})`,
     '',
     `**Proficiency Bonus** +${monster.proficiencyBonus}`,
     '',

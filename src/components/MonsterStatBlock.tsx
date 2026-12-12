@@ -120,7 +120,7 @@ export default function MonsterStatBlock({
         )}
         <p>
           <span className="stat-label">Challenge </span>
-          {crDisplay(monster.challengeRating)} ({monster.xp.toLocaleString()} XP)
+          {crDisplay(monster.challengeRating)} ({monster.xp.toLocaleString()} XP{monster.xpLair !== undefined ? `, or ${monster.xpLair.toLocaleString()} in lair` : ''})
           <span className="ml-2 text-xs text-[var(--text-3)]">Prof. Bonus +{monster.proficiencyBonus}</span>
         </p>
       </div>

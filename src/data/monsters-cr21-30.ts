@@ -108,6 +108,7 @@ export const MONSTERS_CR_21_30: Monster[] = [
       "breath weapon",
       "flyer"
     ],
+    "xpLair": 41000,
     "subtype": "chromatic",
     "savingThrows": {
       "dex": 9,
@@ -145,7 +146,7 @@ export const MONSTERS_CR_21_30: Monster[] = [
       }
     ],
     "legendary": {
-      "description": "The creature can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The creature regains spent legendary actions at the start of its turn.",
+      "description": "Legendary Action Uses: 3 (4 in Lair). Immediately after another creature's turn, the creature can expend a use to take one of the following actions. The creature regains all expended uses at the start of each of its turns.",
       "actions": [
         {
           "name": "Cloud of Insects",
@@ -165,7 +166,8 @@ export const MONSTERS_CR_21_30: Monster[] = [
           "description": "The dragon moves up to half its Speed, and it makes one Rend attack."
         }
       ],
-      "actionsPerRound": 3
+      "actionsPerRound": 3,
+      "actionsPerRoundLair": 4
     }
   },
   {
@@ -268,6 +270,7 @@ export const MONSTERS_CR_21_30: Monster[] = [
       "breath weapon",
       "flyer"
     ],
+    "xpLair": 41000,
     "subtype": "metallic",
     "savingThrows": {
       "dex": 8,
@@ -302,7 +305,7 @@ export const MONSTERS_CR_21_30: Monster[] = [
       }
     ],
     "legendary": {
-      "description": "The creature can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The creature regains spent legendary actions at the start of its turn.",
+      "description": "Legendary Action Uses: 3 (4 in Lair). Immediately after another creature's turn, the creature can expend a use to take one of the following actions. The creature regains all expended uses at the start of each of its turns.",
       "actions": [
         {
           "name": "Giggling Magic",
@@ -322,7 +325,8 @@ export const MONSTERS_CR_21_30: Monster[] = [
           "description": "The dragon moves up to half its Speed, and it makes one Rend attack."
         }
       ],
-      "actionsPerRound": 3
+      "actionsPerRound": 3,
+      "actionsPerRoundLair": 4
     }
   },
   {
@@ -427,6 +431,7 @@ export const MONSTERS_CR_21_30: Monster[] = [
     "tags": [
       "multiattack"
     ],
+    "xpLair": 41000,
     "subtype": "wizard",
     "savingThrows": {
       "dex": 10,
@@ -478,7 +483,7 @@ export const MONSTERS_CR_21_30: Monster[] = [
       }
     ],
     "legendary": {
-      "description": "The creature can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The creature regains spent legendary actions at the start of its turn.",
+      "description": "Legendary Action Uses: 3 (4 in Lair). Immediately after another creature's turn, the creature can expend a use to take one of the following actions. The creature regains all expended uses at the start of each of its turns.",
       "actions": [
         {
           "name": "Deathly Teleport",
@@ -499,7 +504,8 @@ export const MONSTERS_CR_21_30: Monster[] = [
           "damageAvg": 31
         }
       ],
-      "actionsPerRound": 3
+      "actionsPerRound": 3,
+      "actionsPerRoundLair": 4
     }
   },
   {
@@ -643,7 +649,7 @@ export const MONSTERS_CR_21_30: Monster[] = [
       }
     ],
     "legendary": {
-      "description": "The creature can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The creature regains spent legendary actions at the start of its turn.",
+      "description": "Legendary Action Uses: 3. Immediately after another creature's turn, the creature can expend a use to take one of the following actions. The creature regains all expended uses at the start of each of its turns.",
       "actions": [
         {
           "name": "Blinding Gaze",
@@ -762,6 +768,7 @@ export const MONSTERS_CR_21_30: Monster[] = [
       "breath weapon",
       "flyer"
     ],
+    "xpLair": 50000,
     "subtype": "metallic",
     "savingThrows": {
       "dex": 7,
@@ -803,7 +810,7 @@ export const MONSTERS_CR_21_30: Monster[] = [
       }
     ],
     "legendary": {
-      "description": "The creature can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The creature regains spent legendary actions at the start of its turn.",
+      "description": "Legendary Action Uses: 3 (4 in Lair). Immediately after another creature's turn, the creature can expend a use to take one of the following actions. The creature regains all expended uses at the start of each of its turns.",
       "actions": [
         {
           "name": "Guiding Light",
@@ -823,7 +830,8 @@ export const MONSTERS_CR_21_30: Monster[] = [
           "damageAvg": 13
         }
       ],
-      "actionsPerRound": 3
+      "actionsPerRound": 3,
+      "actionsPerRoundLair": 4
     }
   },
   {
@@ -923,6 +931,7 @@ export const MONSTERS_CR_21_30: Monster[] = [
       "breath weapon",
       "flyer"
     ],
+    "xpLair": 50000,
     "subtype": "chromatic",
     "savingThrows": {
       "dex": 8,
@@ -959,7 +968,7 @@ export const MONSTERS_CR_21_30: Monster[] = [
       }
     ],
     "legendary": {
-      "description": "The creature can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The creature regains spent legendary actions at the start of its turn.",
+      "description": "Legendary Action Uses: 3 (4 in Lair). Immediately after another creature's turn, the creature can expend a use to take one of the following actions. The creature regains all expended uses at the start of each of its turns.",
       "actions": [
         {
           "name": "Mind Invasion",
@@ -979,7 +988,8 @@ export const MONSTERS_CR_21_30: Monster[] = [
           "description": "The dragon moves up to half its Speed, and it makes one Rend attack."
         }
       ],
-      "actionsPerRound": 3
+      "actionsPerRound": 3,
+      "actionsPerRoundLair": 4
     }
   },
   {
@@ -1078,6 +1088,7 @@ export const MONSTERS_CR_21_30: Monster[] = [
       "breath weapon",
       "flyer"
     ],
+    "xpLair": 62000,
     "subtype": "chromatic",
     "savingThrows": {
       "dex": 7,
@@ -1110,7 +1121,7 @@ export const MONSTERS_CR_21_30: Monster[] = [
       }
     ],
     "legendary": {
-      "description": "The creature can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The creature regains spent legendary actions at the start of its turn.",
+      "description": "Legendary Action Uses: 3 (4 in Lair). Immediately after another creature's turn, the creature can expend a use to take one of the following actions. The creature regains all expended uses at the start of each of its turns.",
       "actions": [
         {
           "name": "Cloaked Flight",
@@ -1125,7 +1136,8 @@ export const MONSTERS_CR_21_30: Monster[] = [
           "description": "The dragon makes one Rend attack."
         }
       ],
-      "actionsPerRound": 3
+      "actionsPerRound": 3,
+      "actionsPerRoundLair": 4
     }
   },
   {
@@ -1226,6 +1238,7 @@ export const MONSTERS_CR_21_30: Monster[] = [
       "breath weapon",
       "flyer"
     ],
+    "xpLair": 62000,
     "subtype": "metallic",
     "savingThrows": {
       "dex": 7,
@@ -1262,7 +1275,7 @@ export const MONSTERS_CR_21_30: Monster[] = [
       }
     ],
     "legendary": {
-      "description": "The creature can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The creature regains spent legendary actions at the start of its turn.",
+      "description": "Legendary Action Uses: 3 (4 in Lair). Immediately after another creature's turn, the creature can expend a use to take one of the following actions. The creature regains all expended uses at the start of each of its turns.",
       "actions": [
         {
           "name": "Chill",
@@ -1282,7 +1295,8 @@ export const MONSTERS_CR_21_30: Monster[] = [
           "description": "The dragon moves up to half its Speed, and it makes one Rend attack."
         }
       ],
-      "actionsPerRound": 3
+      "actionsPerRound": 3,
+      "actionsPerRoundLair": 4
     }
   },
   {
@@ -1409,6 +1423,7 @@ export const MONSTERS_CR_21_30: Monster[] = [
       "swallow",
       "grappler"
     ],
+    "xpLair": 62000,
     "subtype": "titan",
     "savingThrows": {
       "str": 17,
@@ -1435,7 +1450,7 @@ export const MONSTERS_CR_21_30: Monster[] = [
       }
     ],
     "legendary": {
-      "description": "The creature can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The creature regains spent legendary actions at the start of its turn.",
+      "description": "Legendary Action Uses: 3 (4 in Lair). Immediately after another creature's turn, the creature can expend a use to take one of the following actions. The creature regains all expended uses at the start of each of its turns.",
       "actions": [
         {
           "name": "Storm Bolt",
@@ -1452,7 +1467,8 @@ export const MONSTERS_CR_21_30: Monster[] = [
           ]
         }
       ],
-      "actionsPerRound": 3
+      "actionsPerRound": 3,
+      "actionsPerRoundLair": 4
     }
   },
   {
@@ -1558,6 +1574,7 @@ export const MONSTERS_CR_21_30: Monster[] = [
       "breath weapon",
       "flyer"
     ],
+    "xpLair": 75000,
     "subtype": "metallic",
     "savingThrows": {
       "dex": 9,
@@ -1597,7 +1614,7 @@ export const MONSTERS_CR_21_30: Monster[] = [
       }
     ],
     "legendary": {
-      "description": "The creature can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The creature regains spent legendary actions at the start of its turn.",
+      "description": "Legendary Action Uses: 3 (4 in Lair). Immediately after another creature's turn, the creature can expend a use to take one of the following actions. The creature regains all expended uses at the start of each of its turns.",
       "actions": [
         {
           "name": "Banish",
@@ -1617,7 +1634,8 @@ export const MONSTERS_CR_21_30: Monster[] = [
           "description": "The dragon moves up to half its Speed, and it makes one Rend attack."
         }
       ],
-      "actionsPerRound": 3
+      "actionsPerRound": 3,
+      "actionsPerRoundLair": 4
     }
   },
   {
@@ -1716,6 +1734,7 @@ export const MONSTERS_CR_21_30: Monster[] = [
       "breath weapon",
       "flyer"
     ],
+    "xpLair": 75000,
     "subtype": "chromatic",
     "savingThrows": {
       "dex": 7,
@@ -1748,7 +1767,7 @@ export const MONSTERS_CR_21_30: Monster[] = [
       }
     ],
     "legendary": {
-      "description": "The creature can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The creature regains spent legendary actions at the start of its turn.",
+      "description": "Legendary Action Uses: 3 (4 in Lair). Immediately after another creature's turn, the creature can expend a use to take one of the following actions. The creature regains all expended uses at the start of each of its turns.",
       "actions": [
         {
           "name": "Commanding Presence",
@@ -1763,7 +1782,8 @@ export const MONSTERS_CR_21_30: Monster[] = [
           "description": "The dragon moves up to half its Speed, and it makes one Rend attack."
         }
       ],
-      "actionsPerRound": 3
+      "actionsPerRound": 3,
+      "actionsPerRoundLair": 4
     }
   },
   {
@@ -1937,7 +1957,7 @@ export const MONSTERS_CR_21_30: Monster[] = [
       }
     ],
     "legendary": {
-      "description": "The creature can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The creature regains spent legendary actions at the start of its turn.",
+      "description": "Legendary Action Uses: 3. Immediately after another creature's turn, the creature can expend a use to take one of the following actions. The creature regains all expended uses at the start of each of its turns.",
       "actions": [
         {
           "name": "Onslaught",

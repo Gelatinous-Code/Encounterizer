@@ -2,6 +2,7 @@ import {
   Monster, Encounter, EncounterMonster, Party, Difficulty, EncounterAssessment,
   Environment, MonsterFilter, XP_BUDGET_PER_CHARACTER,
 } from './types';
+import { encounterTotalXp } from './lair';
 import { seededRandom, shuffleArray, pickRandom, randomSeed } from './random';
 import { FlavorPools, FlavorVersion, getFlavorPools } from './flavor-pools';
 
@@ -65,7 +66,7 @@ export function summarizeEncounter(
   monsters: EncounterMonster[],
   party: Party,
 ): EncounterXpSummary {
-  const totalXp = monsters.reduce((sum, em) => sum + em.monster.xp * em.count, 0);
+  const totalXp = encounterTotalXp(monsters);
   const totalMonsterHp = monsters.reduce(
     (sum, em) => sum + em.monster.hitPoints * em.count,
     0,
@@ -292,7 +293,7 @@ export function generateEncounter(
   });
 
   // Calculate actual XP (raw sum — no multiplier in the 2024 rules)
-  const totalXp = selectedMonsters.reduce((sum, em) => sum + em.monster.xp * em.count, 0);
+  const totalXp = encounterTotalXp(selectedMonsters);
 
   // Determine the highest CR for treasure generation
   const maxCr = selectedMonsters.reduce((max, em) => Math.max(max, em.monster.challengeRating), 0);

@@ -125,14 +125,68 @@ describe('battle organizer', () => {
     expect(withoutFast.currentId).toBe('middle');
     expect(withoutFast.round).toBe(1);
     expect(withoutFast.combatants.find((entry) => entry.id === 'middle')?.reactionUsed).toBe(false);
+    expect(withoutFast.combatants.find((entry) => entry.id === 'middle')?.legendaryActionsUsed).toBe(0);
     expect(withoutFast.combatants.find((entry) => entry.id === 'slow')?.legendaryActionsUsed).toBe(3);
 
     const slowTurn = setCurrentTurn(active, 'slow');
     const wrapped = removeBattleCombatant(slowTurn, 'slow');
     expect(wrapped.currentId).toBe('fast');
     expect(wrapped.round).toBe(2);
-    expect(wrapped.combatants.every((entry) => entry.legendaryActionsUsed === 0)).toBe(true);
+    // Uses come back on each creature's own turn, not at the top of the round.
+    expect(wrapped.combatants.find((entry) => entry.id === 'fast')?.legendaryActionsUsed).toBe(0);
+    expect(wrapped.combatants.find((entry) => entry.id === 'middle')?.legendaryActionsUsed).toBe(1);
     expect(wrapped.combatants.find((entry) => entry.id === 'fast')?.reactionUsed).toBe(false);
+  });
+
+  it('restores legendary action uses at the start of the creature\'s own turn', () => {
+    const dragon = { ...combatant('dragon', 15), legendaryActionsMax: 3 };
+    const hero = combatant('hero', 20);
+    const rogue = combatant('rogue', 5);
+    let state = startBattle({ ...EMPTY_BATTLE, combatants: [dragon, hero, rogue] });
+    expect(state.currentId).toBe('hero');
+
+    // The dragon spends a use after the hero's turn, then its own turn starts.
+    state = { ...state, combatants: state.combatants.map((entry) => entry.id === 'dragon' ? { ...entry, legendaryActionsUsed: 1 } : entry) };
+    state = advanceTurn(state);
+    expect(state.currentId).toBe('dragon');
+    expect(state.combatants.find((entry) => entry.id === 'dragon')?.legendaryActionsUsed).toBe(0);
+
+    // Spending after its own turn and again across the round boundary keeps
+    // both uses spent until the dragon's next turn.
+    state = { ...state, combatants: state.combatants.map((entry) => entry.id === 'dragon' ? { ...entry, legendaryActionsUsed: 1 } : entry) };
+    state = advanceTurn(state);
+    expect(state.currentId).toBe('rogue');
+    state = { ...state, combatants: state.combatants.map((entry) => entry.id === 'dragon' ? { ...entry, legendaryActionsUsed: 2 } : entry) };
+    state = advanceTurn(state);
+    expect(state.currentId).toBe('hero');
+    expect(state.round).toBe(2);
+    expect(state.combatants.find((entry) => entry.id === 'dragon')?.legendaryActionsUsed).toBe(2);
+
+    state = advanceTurn(state);
+    expect(state.currentId).toBe('dragon');
+    expect(state.combatants.find((entry) => entry.id === 'dragon')?.legendaryActionsUsed).toBe(0);
+  });
+
+  it('gives a creature fought in its lair its lair legendary action uses', () => {
+    const lairLord = makeMonster({
+      id: 'lair-lord',
+      name: 'Lair Lord',
+      xp: 11500,
+      xpLair: 13000,
+      isLegendary: true,
+      legendary: { description: '', actions: [], actionsPerRound: 3, actionsPerRoundLair: 4 },
+    });
+    const encounter: Encounter = {
+      id: 'lair', name: 'Lair', description: '', environment: 'Underdark', difficulty: 'High',
+      monsters: [{ monster: lairLord, count: 1, inLair: true }], totalXp: 13000, seed: 0,
+    };
+    const inLair = battleFromEncounter(encounter, []);
+    const lord = inLair.combatants.find((entry) => entry.kind === 'enemy');
+    expect(lord?.legendaryActionsMax).toBe(4);
+    expect(lord?.notes).toContain('in lair');
+
+    const away = battleFromEncounter({ ...encounter, monsters: [{ monster: lairLord, count: 1 }] }, []);
+    expect(away.combatants.find((entry) => entry.kind === 'enemy')?.legendaryActionsMax).toBe(3);
   });
 
   it('returns to a clean setup when the final combatant is removed', () => {

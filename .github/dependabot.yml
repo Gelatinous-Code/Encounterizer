@@ -105,49 +105,9 @@ updates:
       # fix is 11.0.1. Not overridable — it minifies the server bundle. Tracked
       # as accepted residual risk; revisit on OpenNext bumps.
       - dependency-name: "@node-minify/terser"
-      # --- OpenNext / Next.js ceiling hold (issue #303) ---
-      #
-      # Remove these three entries when #303 closes. They are not a judgement
-      # about these packages; they exist only while the adapter cannot serve a
-      # current Next.
-      #
-      # next 16.4.5+ makes the /api/auth/[...all] catch-all 404 under OpenNext on
-      # Workers, and 1.20.11 is the last @opennextjs/cloudflare release whose peer
-      # range admits a 16.3.x next. The first run of this file opened four PRs
-      # proposing exactly that upgrade (#308, #309, #313, #314) -- #309 being the
-      # superseded commit ffe9a1f a second time.
-      #
-      # next and eslint-config-next are declared `~16.3.8`, so blocking minor and
-      # major still lets a 16.3.x patch through. @opennextjs/cloudflare is declared
-      # `~1.20.11`, where every in-range release past .11 is itself the break, so
-      # for that one there is nothing narrower than the whole package to ignore.
-      #
-      # This reaches the version-update stream ONLY: in the options reference the
-      # `ignore` key carries no security-updates marker. So the two security PRs
-      # (#313, #314) are expected to persist, and there is no documented way to
-      # stop a security PR per dependency without dismissing its alert, which
-      # would hide it. What makes the hold safe is CI, verified on all four:
-      #
-      #   next 16.4.6 (#309) / 16.5.0 (#313) -- `npm test` passes all 987, then
-      #     `cf:test` fails 6 of 18 inside workerd with "Unexpected
-      #     loadManifest(/.next/server/preview-props.json) call!". The workerd
-      #     suite is the only gate that catches this; the plain suite is clean.
-      #
-      #   @opennextjs/cloudflare 1.20.19 (#308, #314) -- `npm ci` fails ERESOLVE on
-      #     peer next@">=15.5.29 <16 || >=16.4.5".
-      - dependency-name: next
-        update-types:
-          - version-update:semver-minor
-          - version-update:semver-major
-      - dependency-name: eslint-config-next
-        update-types:
-          - version-update:semver-minor
-          - version-update:semver-major
-      - dependency-name: "@opennextjs/cloudflare"
       # --- ESLint 10 hold (issue #324) ---
       #
-      # A hold like the #303 block above, not policy -- but on a DIFFERENT upstream
-      # gate, so do not remove it when #303 closes.
+      # A temporary hold, not policy. Remove it when its upstream gate clears.
       #
       # eslint 10.16.0 (#323) fails `lint` outright with `TypeError:
       # scopeManager.addGlobals is not a function`. addGlobals is a new ESLint 10 API
@@ -158,10 +118,9 @@ updates:
       #
       # typescript-eslint is transitive through eslint-config-next, which is why this
       # looks like the TypeScript 7 chain below -- and is not. typescript-eslint
-      # 8.74.0 is the NEWEST release there is, and eslint-config-next 16.5.0, the
-      # version #303 would unblock, still declares `typescript-eslint: ^8.56.0`,
-      # resolving to that same 8.74.0. So #303 is not the gate; an upstream
-      # typescript-eslint release is.
+      # 8.74.0 is the NEWEST release there is, and eslint-config-next 16.5.x still
+      # declares `typescript-eslint: ^8.56.0`, resolving to that same 8.74.0. So
+      # the gate is an upstream typescript-eslint release, not eslint-config-next.
       #
       # Its declared peer `eslint: ^8.57.0 || ^9.0.0 || ^10.0.0` advertises ESLint 10
       # support it does not have, which is why `npm ci` succeeds and only `lint`
@@ -176,16 +135,16 @@ updates:
           - version-update:semver-major
       # --- Standing policy, not a hold (issue #321) ---
       #
-      # Unlike the #303 block above, nothing upstream makes these obsolete on its
+      # Unlike the ESLint hold above, nothing upstream makes these obsolete on its
       # own. They encode decisions, so they come out only in the change that
       # makes the decision differently.
       #
       # typescript majors. TS 7.0 is double-blocked: typescript-eslint 8.74.0
       # peers `typescript: ">=4.8.4 <6.1.0"` and hard-errors on load, so `lint`
       # dies before linting anything (upstream support for >=7.1 is tracked at
-      # typescript-eslint#10940); and the typescript-eslint we resolve is
-      # transitive through eslint-config-next, itself held at ~16.3.8 by #303. So
-      # TS 7 needs both to clear. #310 kept proposing it and, after #320, presents
+      # typescript-eslint#10940), and the typescript-eslint we resolve is
+      # transitive through eslint-config-next, so TS 7 also needs an
+      # eslint-config-next that pulls in that release. #310 kept proposing it and, after #320, presents
       # as mergeable -- `mergeStateStatus: CLEAN` means only "no conflicts" with
       # no branch protection on main -- while failing `verify` at 32s.
       #

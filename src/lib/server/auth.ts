@@ -237,6 +237,12 @@ export function createAuth(app: AppContext) {
         ipAddressHeaders: ['cf-connecting-ip'],
         disableIpTracking: false,
       },
+      // `trailingSlash: true` in next.config.js 308s every `/api/auth/x` to
+      // `/api/auth/x/`. Next >= 16.4.5 hands that slashed URL to route handlers
+      // as-is (16.3 stripped it), and better-call's router treats `/ok/` as a
+      // different path from `/ok`, so every auth endpoint answered an empty 404.
+      // This was the regression behind issue #303.
+      skipTrailingSlashes: true,
     },
     logger: {
       level: 'error',

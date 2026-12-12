@@ -14,7 +14,10 @@ export async function POST(request: Request): Promise<Response> {
   const { env } = await getAppContext();
   enforceSameOrigin(request, env);
 
-  const pathname = new URL(request.url).pathname;
+  // Next >= 16.4.5 passes the `trailingSlash: true` form (`/sign-up/email/`)
+  // through to this handler. Strip it before matching, or the Turnstile gate
+  // below silently stops applying to sign-up and password reset.
+  const pathname = new URL(request.url).pathname.replace(/\/+$/, '');
   try {
     if (pathname.endsWith('/sign-up/email')) {
       await requireTurnstile({ request, env, action: 'signup' });

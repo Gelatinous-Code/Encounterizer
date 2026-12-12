@@ -103,6 +103,9 @@ function titleFor(status: number): string {
   if (status === 403) return 'Forbidden';
   if (status === 404) return 'Not found';
   if (status === 409) return 'Conflict';
+  if (status === 412) return 'The resource changed';
+  if (status === 422) return 'Unprocessable request';
+  if (status === 428) return 'Precondition required';
   if (status === 429) return 'Too many requests';
   return 'Request failed';
 }

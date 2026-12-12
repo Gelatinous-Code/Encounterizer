@@ -1,21 +1,13 @@
 import 'server-only';
 
 import { ApiProblem } from '@/lib/server/api';
+import { auditStatement } from '@/lib/server/audit';
 import {
   authorizeCampaign,
   capabilityForMemberChange,
   roleHasCapability,
   type CampaignRole,
 } from '@/lib/server/authorization';
-
-type AuditInput = {
-  actorUserId: string;
-  campaignId: string;
-  eventType: string;
-  targetId?: string;
-  requestId: string;
-  metadata?: Record<string, string>;
-};
 
 export type CampaignSummary = {
   id: string;
@@ -486,24 +478,6 @@ function finalOwnerProblem(): ApiProblem {
 
 function isFinalOwnerConstraint(error: unknown): boolean {
   return error instanceof Error && error.message.includes('FINAL_OWNER_REQUIRED');
-}
-
-function auditStatement(db: D1Database, input: AuditInput): D1PreparedStatement {
-  return db.prepare(
-    `INSERT INTO securityAuditEvent
-       (id, actorUserId, campaignId, eventType, targetId,
-        occurredAt, requestId, metadataJson)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`,
-  ).bind(
-    crypto.randomUUID(),
-    input.actorUserId,
-    input.campaignId,
-    input.eventType,
-    input.targetId ?? null,
-    Date.now(),
-    input.requestId,
-    JSON.stringify(input.metadata ?? {}),
-  );
 }
 
 function randomToken(): string {

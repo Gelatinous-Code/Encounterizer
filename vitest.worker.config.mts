@@ -41,6 +41,7 @@ export default defineConfig({
               BETTER_AUTH_SECRET: 'workerd-only-better-auth-secret-32-chars-minimum',
               TURNSTILE_HOSTNAMES: 'encounterizer.test',
               TEST_ONLY_TURNSTILE_BYPASS: 'workerd',
+              CLOUD_PARTIES_ENABLED: 'true',
             },
             d1Databases: { DB: 'encounterizer-test-db' },
             assets: {

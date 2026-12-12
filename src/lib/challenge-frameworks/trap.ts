@@ -5,7 +5,7 @@
 import { pickRandom as pick } from '../random';
 import { TRAP_FRAMES } from '../../data/noncombat-scenarios';
 import { damageDice, dcFor } from '../noncombat/levers';
-import { cap, rewardText } from '../noncombat/theming';
+import { GRIM_RIDERS, cap, rewardText, textRng } from '../noncombat/theming';
 import type { Difficulty } from '../noncombat/types';
 import type { ChallengeFramework, FrameworkInput, FrameworkOutput, SkillCheck } from './frame';
 
@@ -32,9 +32,15 @@ export const trap: ChallengeFramework = {
       onSuccess: `Step ${i + 1} of ${steps.length}: ${c.action} — the mechanism yields a little more.`,
       onFailure: stepFailure(i),
     }));
+    const save = frame.save ?? 'DEX';
+    // Grim rider wording comes from the text stream (spec §6.6: drawn from
+    // a pool) so it cannot shift the main-stream reward draw below.
+    const grimRider = levers.tone === 'grim' ? `, ${pick(GRIM_RIDERS, textRng(levers, 'trap-grim-rider'))}` : '';
+    // Every frame's escalation already reads "each round …", so the tails
+    // below must not say it again.
     const stakes = levers.tone === 'whimsical'
-      ? `On trigger: ${frame.effect} — no lasting harm, but ${pick(levers.theme.consequences, rng)}, and the indignity is punishment enough. Escalation: ${frame.escalation} — each round the embarrassment compounds, until a countermeasure step succeeds.`
-      : `On trigger: ${frame.effect} — ${triggerDice} damage (DC ${dc} DEX save for half)${levers.tone === 'grim' ? ', and the wound refuses magical healing until the next dawn' : ''}. Escalation: ${frame.escalation} — ${tickDice} damage per round, no save, until a countermeasure step succeeds.`;
+      ? `On trigger: ${frame.effect} — no lasting harm, but ${pick(levers.theme.consequences, rng)}, and the indignity is punishment enough. Escalation: ${frame.escalation}, and the embarrassment compounds until a countermeasure step succeeds.`
+      : `On trigger: ${frame.effect} — ${triggerDice} damage (DC ${dc} ${save} save for half)${grimRider}. Escalation: ${frame.escalation} — ${tickDice} damage per round, no save, until a countermeasure step succeeds.`;
     return {
       name: cap(frame.name),
       readAloud: `${cap(pack.sensory[2] ?? pack.sensory[0])}. Nothing about the way ahead looks wrong — which is exactly what feels wrong.`,

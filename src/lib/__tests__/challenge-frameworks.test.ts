@@ -11,7 +11,7 @@ import { chase, buildChase } from '../challenge-frameworks/chase';
 import { investigation, buildClueWeb } from '../challenge-frameworks/investigation';
 import { LEVERAGE, PERSONAS } from '../../data/noncombat-cast';
 import { OBSTACLES } from '../../data/noncombat-scenarios';
-import { cap } from '../noncombat/theming';
+import { GRIM_RIDERS, cap } from '../noncombat/theming';
 
 export function mkLevers(diff: Difficulty, seed: number, over: Partial<ResolvedLevers> = {}): ResolvedLevers {
   return {
@@ -226,7 +226,8 @@ describe('trap framework (spec §8.4)', () => {
     expect(w.stakes).not.toMatch(/\d+d\d+/);
     const g = trap.generate({ levers: mkLevers('Hard', 3, { tone: 'grim' }), rng: seededRandom(3) });
     expect(g.stakes).toMatch(/\d+d\d+/);
-    expect(g.stakes).toMatch(/refuses magical healing/);
+    // Spec §6.6: the lasting-cost rider is drawn from the grim pool.
+    expect(GRIM_RIDERS.some(r => g.stakes.includes(r))).toBe(true);
   });
 });
 

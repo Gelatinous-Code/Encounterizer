@@ -8,6 +8,8 @@
 // — the engines attach the numbers. Keep prose vivid and table-ready,
 // D&D fantasy register, no anachronisms.
 
+import type { ThemeId } from '../lib/noncombat/types';
+
 export interface ContestType { name: string; skill: string; flavor: string }
 export interface SideEvent { role: string; skill: string; effect: string }
 export interface GauntletHazard {
@@ -83,12 +85,43 @@ export interface SkillObjective {
 export interface Obstacle { name: string; desc: string; skills: string[]; creative: string }
 export interface TrapFrame {
   name: string; trigger: string; effect: string; escalation: string;
+  /** Saving throw against the trigger effect. Omitted = DEX (dodge). */
+  save?: 'STR' | 'DEX' | 'CON';
   countermeasures: { skill: string; action: string }[];
   clues: string[]; reset: string; twist: string;
 }
 export interface Quarry { archetype: string; speedNote: string; trick: string; desperation: string }
 export interface Waypoint { text: string; skill: string }
 export interface InvestigationFrame { crime: string; methods: string[]; motives: string[] }
+
+// ─── Skill Narration Hooks ───────────────────────────────────────────
+// Per-skill success/failure narration for skill-challenge checks, so a
+// palette of five skills reads as five different approaches rather than
+// one sentence with the skill name swapped in. `assist` is the supporting
+// (secondary-skill) form. Keys match the skill names used in the pools.
+export interface SkillHook { success: string; failure: string; assist: string }
+export const SKILL_HOOKS: Record<string, SkillHook> = {
+  Athletics: { success: 'raw strength forces the way open', failure: 'the effort gives out at the worst moment and something gives way', assist: 'a steadying shoulder takes the strain off the next attempt' },
+  Acrobatics: { success: 'nimble footwork finds a line no one else could take', failure: 'a misjudged leap ends in a sprawl and lost ground', assist: 'a quick scramble opens a better angle for the next attempt' },
+  'Sleight of Hand': { success: 'deft fingers manage the fiddly part without a hitch', failure: 'a fumble at the crucial moment undoes careful work', assist: 'a quiet bit of handiwork sets up the next attempt' },
+  Stealth: { success: 'a careful, unseen approach slips past the trouble entirely', failure: 'a scuff or a shadow gives the approach away', assist: 'staying out of sight buys room for the next attempt' },
+  "Thieves' Tools": { success: 'patient work with picks and wire opens what was shut', failure: 'a pick snaps in the mechanism and it seizes', assist: 'loosening the worst of the mechanism eases the next attempt' },
+  Arcana: { success: 'a working understanding of the magic turns it to the party\'s use', failure: 'the magic answers wrongly and lashes back', assist: 'naming the enchantment tells the others where to push' },
+  History: { success: 'remembering how this was done before shows the way through', failure: 'a half-remembered precedent turns out to be the wrong one', assist: 'an old precedent tells the others what to expect' },
+  Investigation: { success: 'careful reasoning finds the flaw everyone else missed', failure: 'a confident deduction turns out to be wrong, and time is lost', assist: 'a quick bit of reasoning narrows the options for the next attempt' },
+  Nature: { success: 'knowing how the land and its creatures behave turns them into allies', failure: 'nature does not behave the way the book said it would', assist: 'reading the land points the next attempt the right way' },
+  Religion: { success: 'the right rite, prayer, or observance carries weight here', failure: 'a misspoken rite offends something that was listening', assist: 'a whispered observance lends the next attempt some grace' },
+  'Animal Handling': { success: 'a calm hand and the right sound bring the animals around', failure: 'the animals panic, and the panic spreads', assist: 'settling the animals clears the way for the next attempt' },
+  Insight: { success: 'reading what someone really wants changes the whole approach', failure: 'a misread motive sends the effort the wrong way', assist: 'a read on the mood tells the others what to say' },
+  Medicine: { success: 'steady first aid keeps everyone on their feet and moving', failure: 'a rushed treatment does more harm than good', assist: 'a quick bandage keeps someone in the effort' },
+  Perception: { success: 'a sharp eye catches the detail that changes everything', failure: 'the warning sign goes unseen until it is too late', assist: 'spotting the danger early warns the next attempt' },
+  Survival: { success: 'reading tracks, weather, and terrain finds the sure path', failure: 'the trail is misread and the party loses its way', assist: 'a good read of the ground points the next attempt true' },
+  Deception: { success: 'a well-told lie opens a door the truth could not', failure: 'the lie unravels in front of the wrong person', assist: 'a convenient story covers for the next attempt' },
+  Intimidation: { success: 'a hard stare and harder words clear the obstacle', failure: 'the threat lands badly and hardens resistance', assist: 'a looming presence keeps trouble back for the next attempt' },
+  Performance: { success: 'a performance holds every eye exactly where it should be', failure: 'the performance falls flat, and everyone notices', assist: 'a bit of showmanship draws attention away from the next attempt' },
+  Persuasion: { success: 'an honest appeal wins someone over to the cause', failure: 'the appeal comes across as pushy and costs goodwill', assist: 'a friendly word smooths the way for the next attempt' },
+  Constitution: { success: 'sheer endurance outlasts the ordeal', failure: 'exhaustion wins out for a moment, and ground is lost', assist: 'pushing through the strain lets the others keep going' },
+};
 
 // ─── Skill Objectives ────────────────────────────────────────────────
 export const SKILL_OBJECTIVES: SkillObjective[] = [
@@ -245,6 +278,7 @@ export const TRAP_FRAMES: TrapFrame[] = [
   },
   {
     name: "The Widow's Loom",
+    save: 'STR',
     trigger: 'lifting a thread from the loom without first finding the working shuttle',
     effect: 'the frame flexes shut, and the threads lash out to bind whoever pulled free',
     escalation: 'each round the threads cinch tighter, forcing the air from bound lungs',
@@ -273,6 +307,7 @@ export const TRAP_FRAMES: TrapFrame[] = [
   },
   {
     name: 'The Granary Auger',
+    save: 'STR',
     trigger: 'drawing grain from the lower bins without first releasing the counter-latch',
     effect: 'a hidden auger blade engages within the grain, churning anyone pulled under',
     escalation: 'each round more grain shifts loose above, burying deeper and slowing every motion',
@@ -343,6 +378,7 @@ export const TRAP_FRAMES: TrapFrame[] = [
   },
   {
     name: "The Herbalist's Cabinet",
+    save: 'CON',
     trigger: 'opening any drawer out of the correct planting-season order',
     effect: 'a fine spore cloud bursts from the drawer, choking the lungs of whoever opened it',
     escalation: 'each round the spores spread further through the room, thickening the air',
@@ -385,6 +421,7 @@ export const TRAP_FRAMES: TrapFrame[] = [
   },
   {
     name: "The Beekeeper's Wall",
+    save: 'CON',
     trigger: 'disturbing the false stones in the wall without smoking the hive first',
     effect: 'the hidden hive inside the wall bursts open, and a furious swarm pours out',
     escalation: 'each round the swarm grows angrier and spreads further into the room',
@@ -399,6 +436,7 @@ export const TRAP_FRAMES: TrapFrame[] = [
   },
   {
     name: 'The Puppet Stage',
+    save: 'STR',
     trigger: 'stepping onto the stage without first cutting the correct marionette string',
     effect: 'the stage strings snap taut and hoist the intruder aloft like a puppet',
     escalation: 'each round the strings twist tighter, and hidden blades built into the stage begin to swing in time',
@@ -413,6 +451,7 @@ export const TRAP_FRAMES: TrapFrame[] = [
   },
   {
     name: "The Tanner's Vat",
+    save: 'STR',
     trigger: 'reaching into the vat without draining it through the correct valve first',
     effect: 'the contents of the vat surge, pulling the victim under the caustic soak',
     escalation: 'each round submerged burns deeper, and the fumes thicken enough to choke anyone standing too close',
@@ -458,22 +497,109 @@ export const QUARRIES: Quarry[] = [
 ];
 
 // ─── Waypoints ────────────────────────────────────────────────────────
-export const WAYPOINTS: Waypoint[] = [
-  { text: 'a market stall collapses squarely across the path, spilling produce everywhere', skill: 'Acrobatics' },
-  { text: 'a low washing line strung between buildings catches at head height', skill: 'Acrobatics' },
-  { text: 'a startled flock of geese erupts underfoot, hissing and snapping at ankles', skill: 'Athletics' },
-  { text: 'the route narrows to a single plank crossing an open drainage ditch', skill: 'Acrobatics' },
-  { text: 'a cart loaded with barrels blocks the alley, its driver in no hurry to move', skill: 'Persuasion' },
-  { text: 'loose cobblestones underfoot threaten to turn an ankle at full speed', skill: 'Athletics' },
-  { text: 'a dead-end forces a hard choice between backtracking or scaling a wall', skill: 'Athletics' },
-  { text: 'a crowd gathered for a street performance blocks the way entirely', skill: 'Athletics' },
-  { text: 'a guard patrol turns the corner ahead, oblivious for now but closing fast', skill: 'Stealth' },
-  { text: 'the trail crosses a rooftop gap wider than it first appeared', skill: 'Acrobatics' },
-  { text: 'a startled dog gives chase, barking loud enough to draw every eye on the street', skill: 'Animal Handling' },
-  { text: 'thick smoke from a cookfire rolls across the path, stinging eyes and hiding footing', skill: 'Constitution' },
-  { text: 'the ground turns to loose scree on a steep embankment', skill: 'Athletics' },
-  { text: 'a rope-and-pulley cargo line swings low across the alley without warning', skill: 'Acrobatics' },
+// A chase draws its round complications from GENERIC_WAYPOINTS plus the
+// theme's own THEMED_WAYPOINTS (spec §8.5: a themed pool). The combined
+// pool is WAYPOINT_POOL_SIZE for every theme: the chase shuffles the whole
+// pool, so its length decides how many seeded draws the shuffle consumes,
+// and a shared ?seed= link must keep replaying the same name and reward.
+export const WAYPOINT_POOL_SIZE = 14;
+
+export const GENERIC_WAYPOINTS: Waypoint[] = [
+  { text: 'a dead end forces a hard choice between backtracking or scaling a wall', skill: 'Athletics' },
+  { text: 'the way ahead splits three ways, and only a fresh scuff marks the right one', skill: 'Survival' },
+  { text: 'thick smoke rolls across the path, stinging eyes and hiding the footing', skill: 'Constitution' },
+  { text: 'someone steps into the way at exactly the wrong moment and must be talked or shouldered aside', skill: 'Persuasion' },
+  { text: 'a half-collapsed stair shifts underfoot with every stride', skill: 'Acrobatics' },
+  { text: 'the quarry vanishes around a corner, and the next few seconds are spent listening for footsteps', skill: 'Perception' },
 ];
+
+export const THEMED_WAYPOINTS: Record<ThemeId, Waypoint[]> = {
+  'ancient-tomb': [
+    { text: 'a pressure plate clicks underfoot, and a stone slab begins to grind down across the passage', skill: 'Acrobatics' },
+    { text: 'a collapsed burial niche fills the corridor with choking grave dust', skill: 'Constitution' },
+    { text: 'a row of burial niches crumbles, spilling bones and loose stone across the floor', skill: 'Athletics' },
+    { text: 'the passage forks into two identical painted halls, and the dust shows tracks down both', skill: 'Survival' },
+    { text: 'a ceremonial stair, worn smooth by centuries, drops steeply into the dark', skill: 'Acrobatics' },
+    { text: 'a sealed door swings shut on its own, and its ward-glyphs flare as hands approach', skill: 'Arcana' },
+    { text: 'a stone guardian turns its head to watch, then steps into the narrowest point of the hall', skill: 'Stealth' },
+    { text: 'the torchlight gutters in a draft, and the far side of an open pit vanishes into blackness', skill: 'Perception' },
+  ],
+  'wild-frontier': [
+    { text: 'a fast, cold creek cuts across the trail, its stepping stones slick with moss', skill: 'Acrobatics' },
+    { text: 'a wall of thornbrush forces a choice between pushing through or circling wide', skill: 'Athletics' },
+    { text: 'a herd of skittish cattle mills across the path, ready to stampede at a shout', skill: 'Animal Handling' },
+    { text: 'the trail vanishes over bare rock, and only a scuffed patch of lichen marks the way', skill: 'Survival' },
+    { text: 'a fallen tree spans a gully, the only quick way across', skill: 'Acrobatics' },
+    { text: 'a homesteader blocks the fence-line shortcut, one hand already on a crossbow', skill: 'Persuasion' },
+    { text: 'the ground turns to loose scree on a steep embankment', skill: 'Athletics' },
+    { text: 'a coiled snake rattles a warning from the only clear stretch of path', skill: 'Nature' },
+  ],
+  'city-streets': [
+    { text: 'a market stall collapses squarely across the path, spilling produce everywhere', skill: 'Acrobatics' },
+    { text: 'a low washing line strung between buildings catches at head height', skill: 'Acrobatics' },
+    { text: 'a cart loaded with barrels blocks the alley, its driver in no hurry to move', skill: 'Persuasion' },
+    { text: 'loose cobblestones underfoot threaten to turn an ankle at full speed', skill: 'Athletics' },
+    { text: 'a crowd gathered for a street performance blocks the way entirely', skill: 'Athletics' },
+    { text: 'a guard patrol turns the corner ahead, oblivious for now but closing fast', skill: 'Stealth' },
+    { text: 'the trail crosses a rooftop gap wider than it first appeared', skill: 'Acrobatics' },
+    { text: 'a startled dog gives chase, barking loud enough to draw every eye on the street', skill: 'Animal Handling' },
+  ],
+  'noble-court': [
+    { text: 'a servant bearing a tower of crystal glasses steps out into the corridor', skill: 'Acrobatics' },
+    { text: 'a formal procession crosses the gallery, and only someone who knows the protocol can cut through without a scandal', skill: 'History' },
+    { text: 'two house guards cross their halberds at the doorway ahead and demand a reason', skill: 'Deception' },
+    { text: 'polished marble floors send boots skidding at every turn', skill: 'Acrobatics' },
+    { text: "the quarry slips through a servants' door into a warren of narrow back passages", skill: 'Perception' },
+    { text: 'the grand staircase is packed with guests descending to the ballroom', skill: 'Athletics' },
+    { text: 'the hedge maze in the formal gardens closes around the chase', skill: 'Survival' },
+    { text: 'an overdressed courtier recognizes the party and insists on a proper introduction', skill: 'Persuasion' },
+  ],
+  'sacred-temple': [
+    { text: 'a line of chanting pilgrims fills the nave from wall to wall', skill: 'Persuasion' },
+    { text: 'a censer on a long chain swings low across the aisle, trailing smoke', skill: 'Acrobatics' },
+    { text: 'a ward on the inner door flares at anyone not of the faith', skill: 'Religion' },
+    { text: 'the bell-tower stair spirals up steep and narrow, worn smooth by generations', skill: 'Athletics' },
+    { text: 'an acolyte with a brimming basin of holy water backs straight into the path', skill: 'Acrobatics' },
+    { text: 'the quarry ducks into the catacombs beneath, where every passage looks the same', skill: 'Survival' },
+    { text: 'a temple guardian bars the sanctum stair and demands the words of passage', skill: 'Deception' },
+    { text: 'every candle in a side chapel gutters out at once, leaving only footsteps to follow', skill: 'Perception' },
+  ],
+  'arcane-sanctum': [
+    { text: 'the corridor loops back on itself, and only a repeated scorch mark gives the illusion away', skill: 'Investigation' },
+    { text: 'a library ladder on rails rolls across the aisle between towering shelves', skill: 'Acrobatics' },
+    { text: 'an animated cleaning construct sweeps doggedly across the path and will not yield', skill: 'Athletics' },
+    { text: 'a glowing summoning circle covers the floor ahead, and crossing it uninvited seems unwise', skill: 'Arcana' },
+    { text: 'a floating lodestone platform drifts away just as the gap opens', skill: 'Acrobatics' },
+    { text: 'a startled familiar flaps into faces, shrieking for its master', skill: 'Animal Handling' },
+    { text: 'a curtain of glyphs bars a doorway, flickering in a rhythm that can be timed', skill: 'Perception' },
+    { text: 'a spilled alchemical reagent fumes across the floor, eating at boot soles', skill: 'Constitution' },
+  ],
+  'sea-and-shore': [
+    { text: 'the dock gives way to a gap of open water between two moored boats', skill: 'Athletics' },
+    { text: 'a cargo net swings across the pier on a creaking boom', skill: 'Acrobatics' },
+    { text: 'the rocks at the tide line are slick with weed and sharp with barnacles', skill: 'Acrobatics' },
+    { text: 'a wave breaks over the seawall, threatening to drag a runner off their feet', skill: 'Athletics' },
+    { text: 'the fish market heaves with hagglers, porters, and diving gulls', skill: 'Persuasion' },
+    { text: 'the quarry disappears among identical stacks of crates on the quay', skill: 'Perception' },
+    { text: 'a harbor patrol skiff hails the party and demands to know the hurry', skill: 'Deception' },
+    { text: 'fog rolls in off the water and swallows the waterfront whole', skill: 'Survival' },
+  ],
+  'feywild-revel': [
+    { text: 'a ring of dancers pulls in anyone who crosses it, and leaving politely takes charm', skill: 'Persuasion' },
+    { text: 'the path loops back to the same mushroom ring, again', skill: 'Arcana' },
+    { text: 'a hedge of living vines shifts to close the gap ahead', skill: 'Nature' },
+    { text: "a will-o'-wisp bobs away from the path, mimicking the quarry's lantern", skill: 'Perception' },
+    { text: 'a bridge of woven moonlight thins with every step', skill: 'Acrobatics' },
+    { text: 'a toll-keeping sprite demands a compliment, a secret, or a song before anyone passes', skill: 'Performance' },
+    { text: 'a sudden gust of petals blows thick enough to blind and choke', skill: 'Constitution' },
+    { text: 'enchanted flowers bloom underfoot and tug at every ankle', skill: 'Athletics' },
+  ],
+};
+
+/** The full per-theme chase pool: generic waypoints, then themed. */
+export function waypointPool(theme: ThemeId): Waypoint[] {
+  return [...GENERIC_WAYPOINTS, ...THEMED_WAYPOINTS[theme]];
+}
 
 // ─── Investigation Frames ──────────────────────────────────────────────
 export const INVESTIGATION_FRAMES: InvestigationFrame[] = [

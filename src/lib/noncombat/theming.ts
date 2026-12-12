@@ -4,7 +4,7 @@
 // consequence template is emitted (spec §6.6).
 
 import { THEME_PACKS } from '../../data/noncombat-themes';
-import { pickRandom as pick } from '../random';
+import { pickRandom as pick, seededRandom } from '../random';
 import type { Rng } from '../random';
 import type { ResolvedLevers, ThemeChoice, ThemePack, TimeBudget, Tone } from './types';
 import { damageDice, dcFor } from './levers';
@@ -23,7 +23,7 @@ const WHIMSY_SETBACKS = [
   'the offender must speak in rhyme until the next dawn (or until the party sets things right)',
 ];
 
-const GRIM_RIDERS = [
+export const GRIM_RIDERS = [
   'and the victim gains 1 level of exhaustion',
   'and the wound refuses magical healing until the next dawn',
   "and a black mark appears on the victim's hand — something now knows their name",
@@ -55,6 +55,28 @@ export function rewardText(levers: ResolvedLevers, rng: Rng): string {
   if (levers.tone === 'grim') return `${themed} — though taking it feels like signing something.`;
   if (levers.tone === 'whimsical') return `${themed}, presented with entirely unnecessary ceremony.`;
   return themed;
+}
+
+/**
+ * A text-only random stream, derived from the result's seed and a salt.
+ *
+ * Wording variety (template variants, phrasing pools) draws from here
+ * instead of the main stream, so adding or growing a text pool never
+ * shifts the structural draws — frame, cast, DCs, names, rewards — that a
+ * shared /noncombat?seed= link replays. The seed is avalanche-mixed
+ * (murmur3 fmix32) before it reaches the LCG: consecutive seeds feed the
+ * LCG nearly identical first outputs, and this keeps neighbouring seeds
+ * from reading alike.
+ */
+export function textRng(levers: Pick<ResolvedLevers, 'seed'>, salt: string): Rng {
+  let h = (levers.seed ^ 0x9e3779b9) >>> 0;
+  for (let i = 0; i < salt.length; i++) h = Math.imul(h ^ salt.charCodeAt(i), 0x01000193) >>> 0;
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b) >>> 0;
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35) >>> 0;
+  h ^= h >>> 16;
+  return seededRandom(h & 0x7fffffff);
 }
 
 /** Capitalize the first letter of a prose fragment. */

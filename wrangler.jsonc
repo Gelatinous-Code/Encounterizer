@@ -97,6 +97,7 @@
         "AUTH_ORIGIN": "http://localhost:3000",
         "AUTH_ALLOWED_HOSTS": "localhost,127.0.0.1,encounterizer.test",
         "AUTH_TRUSTED_ORIGINS": "http://localhost:3000,http://127.0.0.1:3000,https://encounterizer.test",
+        "CLOUD_PARTIES_ENABLED": "true",
         "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
         "TURNSTILE_HOSTNAMES": "localhost,127.0.0.1,encounterizer.test"
       }

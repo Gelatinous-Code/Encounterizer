@@ -17,6 +17,8 @@ export const CAMPAIGN_CAPABILITIES = [
   'member.owner.manage',
   'session.join',
   'session.control',
+  'party.read',
+  'party.write',
 ] as const;
 
 export type CampaignCapability = (typeof CAMPAIGN_CAPABILITIES)[number];
@@ -30,10 +32,15 @@ const ROLE_CAPABILITIES: Readonly<Record<CampaignRole, ReadonlySet<CampaignCapab
     'member.player.manage',
     'session.join',
     'session.control',
+    'party.read',
+    'party.write',
   ]),
   player: new Set([
     'campaign.read',
     'session.join',
+    // Players see a player-safe projection: DM notes on characters are
+    // redacted by the party service.
+    'party.read',
   ]),
 };
 

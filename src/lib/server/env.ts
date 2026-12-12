@@ -23,6 +23,8 @@ export type AppEnv = Omit<
   TURNSTILE_HOSTNAMES?: string;
   TURNSTILE_SECRET?: string;
   TEST_ONLY_TURNSTILE_BYPASS?: string;
+  /** CF-3 rollout gate. Party API routes 404 unless this is exactly "true". */
+  CLOUD_PARTIES_ENABLED?: string;
 };
 
 export type AppContext = {

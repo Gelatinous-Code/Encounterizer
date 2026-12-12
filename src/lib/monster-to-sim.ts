@@ -4,6 +4,7 @@
 // that surfaces in the report's fine print.
 
 import type { Monster, MonsterAction } from './types';
+import { legendaryActionUses } from './lair';
 import type {
   DiceSpec,
   LegendaryAttack,
@@ -200,6 +201,7 @@ function extractLegendary(
   monster: Monster,
   attackActions: MonsterAction[],
   warnings: string[],
+  inLair: boolean,
 ): SimMonster['legendary'] {
   if (!monster.legendary || monster.legendary.actions.length === 0) return undefined;
 
@@ -255,7 +257,7 @@ function extractLegendary(
     warnings.push('legendary actions carry no parseable damage, ignored');
     return undefined;
   }
-  return { perRound: monster.legendary.actionsPerRound, actions };
+  return { perRound: legendaryActionUses(monster, inLair), actions };
 }
 
 /** Expected damage per round at a nominal 60% hit / 65% fail rate. */
@@ -278,7 +280,17 @@ function computeThreat(
   return threat;
 }
 
-export function monsterToSimMonster(monster: Monster, instanceIndex: number, instanceCount: number): SimMonster {
+export interface MonsterToSimOptions {
+  /** Fought in its lair: uses the stat block's lair legendary action count. */
+  inLair?: boolean;
+}
+
+export function monsterToSimMonster(
+  monster: Monster,
+  instanceIndex: number,
+  instanceCount: number,
+  options: MonsterToSimOptions = {},
+): SimMonster {
   const warnings: string[] = [];
 
   const attackActions = monster.actions.filter(
@@ -347,7 +359,7 @@ export function monsterToSimMonster(monster: Monster, instanceIndex: number, ins
     .map((a) => (isRechargeAction(a) ? extractRecharge(a, warnings) : null))
     .find((r) => r !== null) ?? undefined;
 
-  const legendary = extractLegendary(monster, attackActions, warnings);
+  const legendary = extractLegendary(monster, attackActions, warnings, options.inLair === true);
 
   // Caster-monster floor: if extracted DPR is far below the CR midpoint,
   // the damage probably lives in spell text we can't parse. Top it up.

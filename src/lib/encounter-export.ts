@@ -5,12 +5,12 @@ function safeFilePart(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'encounter';
 }
 
-function monsterMarkdown(monster: Monster, count: number): string {
+function monsterMarkdown(monster: Monster, count: number, inLair = false): string {
   const actions = monster.actions
     .map((action) => `- **${action.name}.** ${action.description}`)
     .join('\n');
   return [
-    `### ${count}× ${monster.name}`,
+    `### ${count}× ${monster.name}${inLair ? ' (in lair)' : ''}`,
     `*${monster.size} ${monster.type}, ${monster.alignment} · CR ${monster.challengeRating}*`,
     `**AC** ${monster.armor.ac} · **HP** ${monster.hitPoints} (${monster.hitDice}) · **Speed** ${Object.entries(monster.speed).map(([mode, feet]) => `${mode} ${feet} ft`).join(', ')}`,
     `**STR** ${monster.abilities.str} · **DEX** ${monster.abilities.dex} · **CON** ${monster.abilities.con} · **INT** ${monster.abilities.int} · **WIS** ${monster.abilities.wis} · **CHA** ${monster.abilities.cha}`,
@@ -19,7 +19,7 @@ function monsterMarkdown(monster: Monster, count: number): string {
 }
 
 export function encounterToMarkdown(encounter: Encounter): string {
-  const roster = encounter.monsters.map(({ monster, count }) => monsterMarkdown(monster, count)).join('\n\n---\n\n');
+  const roster = encounter.monsters.map(({ monster, count, inLair }) => monsterMarkdown(monster, count, inLair === true)).join('\n\n---\n\n');
   const map = encounter.map
     ? `## Battle Map\n\n${encounter.map.width} × ${encounter.map.height} squares, seed ${encounter.map.seed ?? encounter.seed}.${encounter.map.rooms?.length ? ` ${encounter.map.rooms.length} keyed rooms.` : ''}`
     : '';

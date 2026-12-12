@@ -77,6 +77,7 @@ import ToolPageHeader from '@/components/ToolPageHeader';
 import { simulateBattle } from '@/lib/battle-sim';
 import { battlefieldFromMap } from '@/lib/sim/movement';
 import { monsterToSimMonster } from '@/lib/monster-to-sim';
+import { encounterMonsterXp, encounterTotalXp, hasLairVariant, legendaryActionUses } from '@/lib/lair';
 import {
   buildSimPlayer,
   defaultPartyConfig,
@@ -298,7 +299,7 @@ const MAX_SAVED_ENCOUNTERS = 20;
 function encounterSignature(encounter: Encounter | null): string {
   if (!encounter) return '';
   return encounter.monsters
-    .map((em) => `${em.monster.id}x${em.count}`)
+    .map((em) => `${em.monster.id}x${em.count}${em.inLair ? ':lair' : ''}`)
     .sort()
     .join('|');
 }
@@ -311,6 +312,17 @@ function forecastSignature(
     ? `${partyContext.partyId}:${partyContext.selectedMemberIds.join(',')}`
     : partyContext.source;
   return `${encounterSignature(encounter)}::${sourceIdentity}::${serializeAnonymousPartySnapshot(partyContext.snapshot)}`;
+}
+
+function lairToggleTitle(monster: Monster): string {
+  const parts: string[] = [];
+  if (monster.xpLair !== undefined) {
+    parts.push(`${monster.xp.toLocaleString()} XP, or ${monster.xpLair.toLocaleString()} XP in its lair`);
+  }
+  if (monster.legendary?.actionsPerRoundLair !== undefined) {
+    parts.push(`${monster.legendary.actionsPerRound} legendary action uses, or ${monster.legendary.actionsPerRoundLair} in its lair`);
+  }
+  return parts.join('; ');
 }
 
 type EncounterPartyMode = 'pending' | 'active' | 'custom' | 'snapshot';
@@ -664,7 +676,7 @@ function EncounterBuilder() {
       });
     }
     const monsters = [...byMonster.values()];
-    const totalXp = monsters.reduce((sum, entry) => sum + entry.monster.xp * entry.count, 0);
+    const totalXp = encounterTotalXp(monsters);
     const next: Encounter = {
       id: `recipe-${recipe.id}-${cfg.seed}`,
       name: recipe.name,
@@ -1031,7 +1043,7 @@ function EncounterBuilder() {
       if (runId !== forecastRunId.current) return;
       const players = config.members.map((m, i) => buildSimPlayer(m, i));
       const monsters = enc.monsters.flatMap((em) =>
-        Array.from({ length: em.count }, (_, i) => monsterToSimMonster(em.monster, i, em.count)),
+        Array.from({ length: em.count }, (_, i) => monsterToSimMonster(em.monster, i, em.count, { inLair: em.inLair === true })),
       );
       // With a map attached, the forecast fights on it: the same token
       // placement the map displays becomes the spawn grid.
@@ -1091,7 +1103,7 @@ function EncounterBuilder() {
             em.monster.id === monster.id ? { ...em, count: em.count + 1 } : em
           )
         : [...prev.monsters, { monster, count: 1 }];
-      const totalXp = monsters.reduce((s, em) => s + em.monster.xp * em.count, 0);
+      const totalXp = encounterTotalXp(monsters);
       return {
         ...prev, monsters, totalXp,
         difficulty: assessEncounterDifficulty(totalXp, party),
@@ -1110,13 +1122,37 @@ function EncounterBuilder() {
       const monsters = prev.monsters
         .map(em => em.monster.id === monsterId ? { ...em, count: em.count - 1 } : em)
         .filter(em => em.count > 0);
-      const totalXp = monsters.reduce((s, em) => s + em.monster.xp * em.count, 0);
+      const totalXp = encounterTotalXp(monsters);
       return {
         ...prev, monsters, totalXp,
         difficulty: assessEncounterDifficulty(totalXp, party),
         seed: 0,
       };
     });
+    setIsSeeded(false);
+    clearUrlSeed();
+    invalidateForecast();
+  }, [invalidateForecast, party]);
+
+  const handleToggleLair = useCallback((monsterId: string) => {
+    setEncounter(prev => {
+      if (!prev) return prev;
+      const monsters = prev.monsters.map(em => {
+        if (em.monster.id !== monsterId) return em;
+        if (em.inLair) {
+          const { inLair: _inLair, ...rest } = em;
+          return rest;
+        }
+        return { ...em, inLair: true };
+      });
+      const totalXp = encounterTotalXp(monsters);
+      return {
+        ...prev, monsters, totalXp,
+        difficulty: assessEncounterDifficulty(totalXp, party),
+        seed: 0,
+      };
+    });
+    // Seeds replay the generator, which never places a creature in its lair.
     setIsSeeded(false);
     clearUrlSeed();
     invalidateForecast();
@@ -1149,7 +1185,7 @@ function EncounterBuilder() {
     if (roster.length === 0) return;
     const players = effectiveForecastConfig.members.map((member, index) => buildSimPlayer(member, index));
     const monsters = roster.flatMap((entry) =>
-      Array.from({ length: entry.count }, (_, index) => monsterToSimMonster(entry.monster, index, entry.count))
+      Array.from({ length: entry.count }, (_, index) => monsterToSimMonster(entry.monster, index, entry.count, { inLair: entry.inLair === true }))
     );
     const battlefield = encounter.map
       ? battlefieldFromMap(
@@ -2156,10 +2192,30 @@ function EncounterBuilder() {
                         {em.recipeRole && (
                           <span className="mt-1 block text-[10px] font-bold uppercase tracking-wide text-[var(--bronze)]">{em.recipeRole}</span>
                         )}
+                        {em.inLair && (
+                          <span className="mt-1 block text-[10px] font-bold uppercase tracking-wide text-[var(--bronze)]">
+                            In lair · {encounterMonsterXp(em).toLocaleString()} XP
+                            {em.monster.legendary ? ` · ${legendaryActionUses(em.monster, true)} legendary uses` : ''}
+                          </span>
+                        )}
                       </div>
                     </button>
                     <div className="flex items-center justify-between gap-2 sm:justify-end">
-                      <span className="xp-capsule text-xs" title={`${(em.monster.xp * em.count).toLocaleString()} XP rules value`}>
+                      {hasLairVariant(em.monster) && (
+                        <label
+                          className="flex min-h-11 cursor-pointer items-center gap-2 text-xs text-[var(--text-2)] print:hidden"
+                          title={lairToggleTitle(em.monster)}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={em.inLair === true}
+                            onChange={() => handleToggleLair(em.monster.id)}
+                            aria-label={`Fight ${em.monster.name} in its lair`}
+                          />
+                          In lair
+                        </label>
+                      )}
+                      <span className="xp-capsule text-xs" title={`${encounterMonsterXp(em).toLocaleString()} XP rules value`}>
                         {(em.monster.hitPoints * em.count).toLocaleString()} total HP
                       </span>
                       <button

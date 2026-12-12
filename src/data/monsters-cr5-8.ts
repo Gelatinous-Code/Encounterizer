@@ -2160,7 +2160,7 @@ export const MONSTERS_CR_5_8: Monster[] = [
       }
     ],
     "legendary": {
-      "description": "The creature can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The creature regains spent legendary actions at the start of its turn.",
+      "description": "Legendary Action Uses: 3. Immediately after another creature's turn, the creature can expend a use to take one of the following actions. The creature regains all expended uses at the start of each of its turns.",
       "actions": [
         {
           "name": "Charging Horn",

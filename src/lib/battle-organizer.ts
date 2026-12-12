@@ -9,6 +9,7 @@ import {
   type EncounterPartyContext,
 } from './encounter-party';
 import { partyToBattleCombatants } from './party-adapters';
+import { legendaryActionUses } from './lair';
 import type { PartyProfile } from './party';
 
 export type CombatantKind = 'player' | 'ally' | 'enemy';
@@ -160,7 +161,7 @@ export function battleFromEncounter(
     };
   });
 
-  const enemies: BattleCombatant[] = encounter.monsters.flatMap(({ monster, count, recipeRole }) =>
+  const enemies: BattleCombatant[] = encounter.monsters.flatMap(({ monster, count, recipeRole, inLair }) =>
     Array.from({ length: count }, (_, index) => ({
       id: `encounter-${monster.id}-${index + 1}`,
       name: count > 1 ? `${monster.name} ${index + 1}` : monster.name,
@@ -174,9 +175,9 @@ export function battleFromEncounter(
       conditions: [],
       concentration: false,
       reactionUsed: false,
-      legendaryActionsMax: monster.legendary?.actionsPerRound ?? 0,
+      legendaryActionsMax: legendaryActionUses(monster, inLair === true),
       legendaryActionsUsed: 0,
-      notes: `CR ${monster.challengeRating} · ${encounter.environment}${recipeRole ? ` · ${recipeRole}` : ''}`,
+      notes: `CR ${monster.challengeRating} · ${encounter.environment}${inLair ? ' · in lair' : ''}${recipeRole ? ` · ${recipeRole}` : ''}`,
     })),
   );
 
@@ -308,6 +309,22 @@ function log(state: BattleState, message: string): BattleState {
   return { ...state, log: [entry, ...state.log].slice(0, 100) };
 }
 
+/**
+ * What a combatant regains when its own turn starts. 2024 rules: a reaction
+ * returns at the start of the creature's turn, and a legendary creature
+ * regains all expended legendary action uses at the start of each of its
+ * turns, not at the top of the round.
+ */
+function startOfTurnRefresh(
+  combatant: BattleCombatant,
+  activeId: string,
+): Pick<BattleCombatant, 'reactionUsed' | 'legendaryActionsUsed'> {
+  if (combatant.id !== activeId) {
+    return { reactionUsed: combatant.reactionUsed, legendaryActionsUsed: combatant.legendaryActionsUsed };
+  }
+  return { reactionUsed: false, legendaryActionsUsed: 0 };
+}
+
 export function startBattle(state: BattleState): BattleState {
   const ordered = sortCombatants(state.combatants);
   if (ordered.length === 0) return state;
@@ -327,8 +344,7 @@ export function advanceTurn(state: BattleState): BattleState {
     currentId: next.id,
     combatants: state.combatants.map((combatant) => ({
       ...combatant,
-      reactionUsed: combatant.id === next.id ? false : combatant.reactionUsed,
-      legendaryActionsUsed: wrapped ? 0 : combatant.legendaryActionsUsed,
+      ...startOfTurnRefresh(combatant, next.id),
     })),
   };
   return log(nextState, `${next.name} is up${wrapped ? ` — round ${nextState.round}` : ''}.`);
@@ -343,7 +359,7 @@ export function setCurrentTurn(state: BattleState, combatantId: string): BattleS
     started: true,
     currentId: combatantId,
     combatants: state.combatants.map((entry) => entry.id === combatantId
-      ? { ...entry, reactionUsed: false }
+      ? { ...entry, ...startOfTurnRefresh(entry, combatantId) }
       : entry),
   }, `${combatant.name} takes the turn.`);
 }
@@ -408,8 +424,7 @@ export function removeBattleCombatant(state: BattleState, combatantId: string): 
     currentId: next.id,
     combatants: combatants.map((combatant) => ({
       ...combatant,
-      reactionUsed: combatant.id === next.id ? false : combatant.reactionUsed,
-      legendaryActionsUsed: wrapped ? 0 : combatant.legendaryActionsUsed,
+      ...startOfTurnRefresh(combatant, next.id),
     })),
   };
   return log(nextState, `${target.name} leaves the battle; ${next.name} is up${wrapped ? ` — round ${nextRound}` : ''}.`);

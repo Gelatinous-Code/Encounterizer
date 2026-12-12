@@ -1024,6 +1024,7 @@ export const MONSTERS_CR_9_13: Monster[] = [
       "charmer",
       "telepathy"
     ],
+    "xpLair": 7200,
     "savingThrows": {
       "dex": 3,
       "con": 6,
@@ -1062,7 +1063,7 @@ export const MONSTERS_CR_9_13: Monster[] = [
       }
     ],
     "legendary": {
-      "description": "The creature can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The creature regains spent legendary actions at the start of its turn.",
+      "description": "Legendary Action Uses: 3 (4 in Lair). Immediately after another creature's turn, the creature can expend a use to take one of the following actions. The creature regains all expended uses at the start of each of its turns.",
       "actions": [
         {
           "name": "Lash",
@@ -1075,7 +1076,8 @@ export const MONSTERS_CR_9_13: Monster[] = [
           "damageAvg": 5
         }
       ],
-      "actionsPerRound": 3
+      "actionsPerRound": 3,
+      "actionsPerRoundLair": 4
     }
   },
   {
@@ -2518,6 +2520,7 @@ export const MONSTERS_CR_9_13: Monster[] = [
       "multiattack",
       "flyer"
     ],
+    "xpLair": 8400,
     "skills": {
       "Arcana": 12,
       "History": 12,
@@ -2556,7 +2559,7 @@ export const MONSTERS_CR_9_13: Monster[] = [
       }
     ],
     "legendary": {
-      "description": "The creature can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The creature regains spent legendary actions at the start of its turn.",
+      "description": "Legendary Action Uses: 3 (4 in Lair). Immediately after another creature's turn, the creature can expend a use to take one of the following actions. The creature regains all expended uses at the start of each of its turns.",
       "actions": [
         {
           "name": "Arcane Prowl",
@@ -2567,7 +2570,8 @@ export const MONSTERS_CR_9_13: Monster[] = [
           "description": "Constitution Saving Throw: DC 16, one creature the sphinx can see within 120 feet. Failure: The target gains 1 Exhaustion level. While the target has any Exhaustion levels, it appears 3d10 years older. Failure or Success: The sphinx can't take this action again until the start of its next turn."
         }
       ],
-      "actionsPerRound": 3
+      "actionsPerRound": 3,
+      "actionsPerRoundLair": 4
     }
   },
   {
@@ -2931,6 +2935,7 @@ export const MONSTERS_CR_9_13: Monster[] = [
       "breath weapon",
       "flyer"
     ],
+    "xpLair": 11500,
     "subtype": "metallic",
     "savingThrows": {
       "dex": 5,
@@ -2966,7 +2971,7 @@ export const MONSTERS_CR_9_13: Monster[] = [
       }
     ],
     "legendary": {
-      "description": "The creature can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The creature regains spent legendary actions at the start of its turn.",
+      "description": "Legendary Action Uses: 3 (4 in Lair). Immediately after another creature's turn, the creature can expend a use to take one of the following actions. The creature regains all expended uses at the start of each of its turns.",
       "actions": [
         {
           "name": "Blazing Light",
@@ -2986,7 +2991,8 @@ export const MONSTERS_CR_9_13: Monster[] = [
           "damageAvg": 27
         }
       ],
-      "actionsPerRound": 3
+      "actionsPerRound": 3,
+      "actionsPerRoundLair": 4
     }
   },
   {
@@ -3086,6 +3092,7 @@ export const MONSTERS_CR_9_13: Monster[] = [
       "breath weapon",
       "flyer"
     ],
+    "xpLair": 11500,
     "subtype": "chromatic",
     "savingThrows": {
       "dex": 5,
@@ -3110,7 +3117,7 @@ export const MONSTERS_CR_9_13: Monster[] = [
       }
     ],
     "legendary": {
-      "description": "The creature can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The creature regains spent legendary actions at the start of its turn.",
+      "description": "Legendary Action Uses: 3 (4 in Lair). Immediately after another creature's turn, the creature can expend a use to take one of the following actions. The creature regains all expended uses at the start of each of its turns.",
       "actions": [
         {
           "name": "Freezing Burst",
@@ -3126,7 +3133,8 @@ export const MONSTERS_CR_9_13: Monster[] = [
           "description": "The dragon moves up to half its Speed, and it makes one Rend attack."
         }
       ],
-      "actionsPerRound": 3
+      "actionsPerRound": 3,
+      "actionsPerRoundLair": 4
     }
   },
   {
@@ -3637,6 +3645,7 @@ export const MONSTERS_CR_9_13: Monster[] = [
       "Medium",
       "Small"
     ],
+    "xpLair": 11500,
     "savingThrows": {
       "dex": 9,
       "con": 9,
@@ -3681,14 +3690,15 @@ export const MONSTERS_CR_9_13: Monster[] = [
       }
     ],
     "legendary": {
-      "description": "The creature can take 3 legendary actions, choosing from the options below. Only one legendary action option can be used at a time and only at the end of another creature's turn. The creature regains spent legendary actions at the start of its turn.",
+      "description": "Legendary Action Uses: 3 (4 in Lair). Immediately after another creature's turn, the creature can expend a use to take one of the following actions. The creature regains all expended uses at the start of each of its turns.",
       "actions": [
         {
           "name": "Deathless Strike",
           "description": "The vampire moves up to half its Speed, and it makes one Grave Strike attack."
         }
       ],
-      "actionsPerRound": 3
+      "actionsPerRound": 3,
+      "actionsPerRoundLair": 4
     }
   }
 ];

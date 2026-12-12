@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.5.0](https://github.com/Gelatinous-Code/Encounterizer/compare/v1.4.4...v1.5.0) (2026-12-12)
+
+
+### Features
+
+* **cloud:** add CF-3 party schema and server party service ([0e87045](https://github.com/Gelatinous-Code/Encounterizer/commit/0e87045fa244ece897f5d2031395e4183915267c))
+* **cloud:** CF-3.1/CF-3.2 party schema and server party service ([11d5583](https://github.com/Gelatinous-Code/Encounterizer/commit/11d5583480457c73bb556bfcf76b6900c3915b5a))
+* **encounters:** support lair fights for legendary monsters ([2363b4f](https://github.com/Gelatinous-Code/Encounterizer/commit/2363b4fad9b9d28e8a56b7e02abdafbb1a38cdd9))
+* **encounters:** support lair fights for legendary monsters ([8f1d1a1](https://github.com/Gelatinous-Code/Encounterizer/commit/8f1d1a10b87becf98c6e2e1a072f83f1418c408d))
+* **noncombat:** vary challenge text and stop repeated clue cards ([af3c64a](https://github.com/Gelatinous-Code/Encounterizer/commit/af3c64a7c96ccb7da26fad0d2d31b2325b83d4f5))
+* **noncombat:** vary challenge text and stop repeated clue cards ([#68](https://github.com/Gelatinous-Code/Encounterizer/issues/68)) ([ca2feb1](https://github.com/Gelatinous-Code/Encounterizer/commit/ca2feb19824af28c20ea7564eb9ec0a5db8456c5))
+
 ## [1.4.4](https://github.com/Gelatinous-Code/Encounterizer/compare/v1.4.3...v1.4.4) (2026-12-11)
 
 

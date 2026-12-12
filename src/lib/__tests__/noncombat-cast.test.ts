@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
+import { THEME_PACKS } from '../../data/noncombat-themes';
 import { PERSONAS, WANTS, SECRETS, LEVERAGE, SOCIAL_COMPLICATIONS, INTERRUPTIONS } from '../../data/noncombat-cast';
-import { SKILL_OBJECTIVES, OBSTACLES, WEATHER, TRAP_FRAMES, QUARRIES, WAYPOINTS, INVESTIGATION_FRAMES } from '../../data/noncombat-scenarios';
+import { SKILL_OBJECTIVES, OBSTACLES, WEATHER, TRAP_FRAMES, QUARRIES, GENERIC_WAYPOINTS, THEMED_WAYPOINTS, WAYPOINT_POOL_SIZE, waypointPool, SKILL_HOOKS, INVESTIGATION_FRAMES } from '../../data/noncombat-scenarios';
 
 const SKILL_ABILITY: Record<string, string> = {
   Athletics: 'STR',
@@ -49,7 +50,15 @@ describe('scenario pools (spec §8)', () => {
     expect(WEATHER.length).toBeGreaterThanOrEqual(8);
     expect(TRAP_FRAMES.length).toBeGreaterThanOrEqual(12);
     expect(QUARRIES.length).toBeGreaterThanOrEqual(10);
-    expect(WAYPOINTS.length).toBeGreaterThanOrEqual(12);
+    for (const pack of THEME_PACKS) {
+      // Spec §8.5: 6–8 themed waypoints per theme, and the combined pool
+      // length is frozen — the chase shuffles the whole pool, so its size
+      // sets how many seeded draws are consumed before the name and reward.
+      expect(THEMED_WAYPOINTS[pack.id].length, pack.id).toBeGreaterThanOrEqual(6);
+      expect(THEMED_WAYPOINTS[pack.id].length, pack.id).toBeLessThanOrEqual(8);
+      expect(waypointPool(pack.id), pack.id).toHaveLength(WAYPOINT_POOL_SIZE);
+    }
+    expect(WAYPOINT_POOL_SIZE).toBe(14);
     expect(INVESTIGATION_FRAMES.length).toBeGreaterThanOrEqual(10);
   });
   it.each(SKILL_OBJECTIVES.map(o => [o.name, o] as const))('%s: primary skills span ≥4 abilities', (_n, o) => {
@@ -77,14 +86,24 @@ describe('scenario pools (spec §8)', () => {
       expect(f.motives.length).toBeGreaterThanOrEqual(2);
     }
   });
+  it('every waypoint and objective skill is known and has narration hooks', () => {
+    for (const w of [...GENERIC_WAYPOINTS, ...Object.values(THEMED_WAYPOINTS).flat()]) {
+      expect(SKILL_ABILITY[w.skill], `unknown waypoint skill ${w.skill}`).toBeDefined();
+    }
+    for (const o of SKILL_OBJECTIVES) {
+      for (const s of [...o.primarySkills, ...o.secondarySkills]) expect(SKILL_HOOKS[s], `no hook for ${s}`).toBeDefined();
+    }
+    for (const skill of Object.keys(SKILL_ABILITY)) expect(SKILL_HOOKS[skill], `no hook for ${skill}`).toBeDefined();
+  });
   it('carries no dice or DC text', () => {
     NO_MECHANICS([
+      Object.values(SKILL_HOOKS).flatMap(h => [h.success, h.failure, h.assist]),
       SKILL_OBJECTIVES.flatMap(o => [o.name, o.setup, ...o.phaseTitles]),
       OBSTACLES.flatMap(o => [o.name, o.desc, o.creative]),
       WEATHER,
       TRAP_FRAMES.flatMap(t => [t.name, t.trigger, t.effect, t.escalation, t.reset, t.twist, ...t.clues, ...t.countermeasures.map(c => c.action)]),
       QUARRIES.flatMap(q => [q.archetype, q.speedNote, q.trick, q.desperation]),
-      WAYPOINTS.map(w => w.text),
+      [...GENERIC_WAYPOINTS, ...Object.values(THEMED_WAYPOINTS).flat()].map(w => w.text),
       INVESTIGATION_FRAMES.flatMap(f => [f.crime, ...f.methods, ...f.motives]),
     ]);
   });

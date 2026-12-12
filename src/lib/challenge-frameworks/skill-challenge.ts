@@ -4,9 +4,9 @@
 // skill palette spread across ≥4 ability scores (spec §8.1).
 
 import { pickRandom as pick, shuffleArray } from '../random';
-import { SKILL_OBJECTIVES } from '../../data/noncombat-scenarios';
+import { SKILL_HOOKS, SKILL_OBJECTIVES } from '../../data/noncombat-scenarios';
 import { dcFor, groupCheckThreshold, phaseSplit, successesNeeded } from '../noncombat/levers';
-import { failureText, rewardText } from '../noncombat/theming';
+import { cap, failureText, rewardText } from '../noncombat/theming';
 import type { ResolvedLevers, SkillChallengeStructure } from '../noncombat/types';
 import type { ChallengeFramework, FrameworkInput, FrameworkOutput, SkillCheck } from './frame';
 
@@ -59,12 +59,18 @@ export const skillChallenge: ChallengeFramework = {
     const groupSkill = pick(objective.primarySkills, rng);
     const primaries: SkillCheck[] = objective.primarySkills.map(s => ({
       skill: s, dc,
-      onSuccess: `${s} directly advances "${objective.name}" — one success recorded.`,
-      onFailure: `The approach backfires — one failure recorded and the pressure mounts.`,
+      onSuccess: SKILL_HOOKS[s]
+        ? `${cap(SKILL_HOOKS[s].success)}. One success recorded toward "${objective.name}".`
+        : `${s} directly advances "${objective.name}". One success recorded.`,
+      onFailure: SKILL_HOOKS[s]
+        ? `${cap(SKILL_HOOKS[s].failure)}. One failure recorded, and the pressure mounts.`
+        : `The approach backfires. One failure recorded, and the pressure mounts.`,
     }));
     const secondaries: SkillCheck[] = objective.secondarySkills.map(s => ({
       skill: s, dc: dc - 2,
-      onSuccess: `Supporting effort — grants advantage on the next primary check.`,
+      onSuccess: SKILL_HOOKS[s]
+        ? `${cap(SKILL_HOOKS[s].assist)}: advantage on the next primary check.`
+        : `Supporting effort: advantage on the next primary check.`,
       onFailure: `No progress, but no failure recorded either.`,
     }));
     const groupCheck: SkillCheck = {

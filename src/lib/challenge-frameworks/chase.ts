@@ -4,7 +4,7 @@
 
 import { pickRandom as pick, shuffleArray } from '../random';
 import type { Rng } from '../random';
-import { QUARRIES, WAYPOINTS, type Quarry } from '../../data/noncombat-scenarios';
+import { QUARRIES, waypointPool, type Quarry } from '../../data/noncombat-scenarios';
 import { contestRounds, dcFor, groupCheckThreshold } from '../noncombat/levers';
 import { cap, failureText, rewardText } from '../noncombat/theming';
 import type { ChasePlan, ResolvedLevers } from '../noncombat/types';
@@ -14,12 +14,14 @@ export function buildChase(levers: ResolvedLevers, rng: Rng): { quarry: Quarry; 
   const rounds = contestRounds(levers.timeBudget);
   const dc = dcFor(levers.partyLevel, levers.difficulty);
   const quarry = pick(QUARRIES, rng);
-  const picks = shuffleArray(WAYPOINTS, rng).slice(0, rounds);
+  const picks = shuffleArray(waypointPool(levers.theme.id), rng).slice(0, rounds);
   const plan: ChasePlan = {
     rounds,
     complications: picks.map((w, i) => ({
       round: i + 1,
-      text: i === Math.min(1, rounds - 1) ? `${cap(quarry.trick)} — ${w.text}` : w.text,
+      // The trick round names the quarry's move, then the waypoint it
+      // leads into — no em-dash, since the check text adds its own clauses.
+      text: i === Math.min(1, rounds - 1) ? `The quarry ${quarry.trick}; ${w.text}` : w.text,
       check: `${w.skill} DC ${dc}`,
     })),
     catchCondition: `The quarry starts 2 zones ahead. Each round's complication success closes the lead by 1; failure opens it by 1. Lead 0 — the quarry is cornered.`,
@@ -47,8 +49,8 @@ export const chase: ChallengeFramework = {
       stakes: `${plan.catchCondition} ${plan.escapeCondition}`,
       skillChecks: plan.complications.map(c => ({
         skill: c.check.split(' DC ')[0], dc,
-        onSuccess: `Round ${c.round}: ${c.text} — cleared; the lead closes by 1.`,
-        onFailure: `Round ${c.round}: ${c.text} — it costs you; the lead opens by 1.`,
+        onSuccess: `Round ${c.round}: ${cap(c.text)}. Cleared: the lead closes by 1.`,
+        onFailure: `Round ${c.round}: ${cap(c.text)}. It costs you: the lead opens by 1.`,
       })),
       complication: failureText(levers, rng, { kind: 'recurring', context: 'A bystander tangle or a bad landing mid-chase.', save: 'DEX' }),
       outcomes: [

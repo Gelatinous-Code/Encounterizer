@@ -74,6 +74,9 @@ export const social: ChallengeFramework = {
       stakes: `Secret: ${secret}. Mid-scene: ${interruption}.`,
       skillChecks: [
         { skill: 'Insight', dc, onSuccess: `Their tell — ${persona.quirk} — betrays when a topic touches the secret.`, onFailure: 'They seem entirely sincere.' },
+        // Static dc here is the Indifferent-stage DC (the track's middle
+        // rung); the onSuccess text tells the DM to use the current stage's
+        // influenceDc from the attitude track as the attitude moves.
         { skill: 'Persuasion', dc, onSuccess: 'Shift their attitude one step up (use the current stage\'s DC).', onFailure: 'No movement — and repetition annoys them.' },
         { skill: 'Deception', dc: dc + 1, onSuccess: 'A useful fiction lands — one exchange proceeds on your terms.', onFailure: `Caught: ${leverage.counter}.` },
         { skill: 'Intimidation', dc: dc + 2, onSuccess: 'Fear loosens their tongue — one truth surfaces early.', onFailure: 'They shut down; attitude shifts one step DOWN.' },

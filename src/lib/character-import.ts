@@ -79,7 +79,8 @@ function classInfo(source: Record<string, unknown>): {
   };
 }
 
-function templateFor(className: string): { templateId: string; mapped: boolean } {
+/** The Battle Forecast template for a class name, or the default when the class is not mapped. */
+export function templateFor(className: string): { templateId: string; mapped: boolean } {
   const normalized = className.toLowerCase();
   const templateId = Object.entries(TEMPLATE_BY_CLASS)
     .find(([name]) => normalized.includes(name))?.[1];

@@ -1075,7 +1075,7 @@ function PartyBackupPanel({
           <Download size={18} aria-hidden="true" />
           <span>
             <strong>Backup and restore</strong>
-            <small>Validated JSON stays on your device until you choose a file.</small>
+            <small>Restore a backup or import a Marchwarden guild party file. Validated JSON stays on your device until you choose a file.</small>
           </span>
         </span>
         <ChevronDown size={16} aria-hidden="true" />
@@ -1086,7 +1086,7 @@ function PartyBackupPanel({
             <Download size={16} aria-hidden="true" /> Export Party Library
           </button>
           <button id="party-backup-import" type="button" className="btn-secondary" disabled={saving} onClick={() => fileRef.current?.click()}>
-            <Upload size={16} aria-hidden="true" /> Import backup
+            <Upload size={16} aria-hidden="true" /> Import backup or party file
           </button>
           <input
             ref={fileRef}

@@ -9,6 +9,7 @@ import {
   type PartyLibrary,
 } from './party';
 import { PartyDomainError } from './party-manager';
+import { isMarchwardenPartyDocument, parseMarchwardenParty } from './marchwarden-party';
 
 export type PartyImportMode = 'merge' | 'replace';
 
@@ -93,6 +94,15 @@ export function parsePartyLibraryBackup(
       reason: 'invalid-json',
       error: 'That backup is not valid JSON.',
     };
+  }
+
+  // A Marchwarden guild party file arrives as one new party for the same
+  // preview, merge and replace flow as a backup.
+  if (isMarchwardenPartyDocument(parsed)) {
+    const party = parseMarchwardenParty(parsed, { now });
+    return party.ok
+      ? { ok: true, library: party.library, migrated: false, warnings: party.warnings }
+      : { ok: false, reason: party.reason, error: party.error };
   }
 
   const result = migratePartyLibraryDocument(parsed, now);

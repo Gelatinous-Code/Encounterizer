@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.6.0](https://github.com/Gelatinous-Code/Encounterizer/compare/v1.5.0...v1.6.0) (2026-12-14)
+
+
+### Features
+
+* **party:** cloud Party Library UI with revision-checked saves ([a99c3ea](https://github.com/Gelatinous-Code/Encounterizer/commit/a99c3ea2cec9d646958cd99e00a1a318ade53fd4)), closes [#230](https://github.com/Gelatinous-Code/Encounterizer/issues/230) [#231](https://github.com/Gelatinous-Code/Encounterizer/issues/231)
+* **party:** import Marchwarden guild party files ([d799990](https://github.com/Gelatinous-Code/Encounterizer/commit/d799990882aa459afabb102963258e0a73cfd641))
+* **party:** import Marchwarden guild party files ([e1d09af](https://github.com/Gelatinous-Code/Encounterizer/commit/e1d09afeb0e9aec2801643773bd079eb2100caa3))
+
+
+### Bug Fixes
+
+* regenerate Cloudflare runtime types ([e62d9ea](https://github.com/Gelatinous-Code/Encounterizer/commit/e62d9ea523ff7ebca1c02b01b23be3f634e18238))
+
 ## [1.5.0](https://github.com/Gelatinous-Code/Encounterizer/compare/v1.4.4...v1.5.0) (2026-12-12)
 
 

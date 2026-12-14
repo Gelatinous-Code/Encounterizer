@@ -93,17 +93,10 @@ yet, so the client hides them and sends them back unchanged on every write.
 Unit tests: `src/lib/__tests__/cloud-party-repository.test.ts` (fake server
 with revisions) and `src/app/__tests__/party-source.test.ts`.
 
-## Recovering a deleted party
+## Backup and recovery
 
-Until CF-3.6 ships a reviewed runbook, an operator can restore a party that was
-deleted by mistake with a single statement. The guard trigger only watches the
-`revision` column, so clearing `deletedAt` alone is allowed:
-
-```sql
-UPDATE party SET deletedAt = NULL WHERE id = '<partyId>' AND campaignId = '<campaignId>';
-```
-
-The next client edit must still present the party's current revision.
+Restore drills, undeleting a party, and rolling one party back to a snapshot
+are in the [CF-3.6 backup and recovery runbook](cf3-party-backup-recovery.md).
 
 ## Tests
 

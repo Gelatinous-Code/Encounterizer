@@ -34,7 +34,7 @@ campaigns whose ownership must first be transferred or deleted.
 
 | Environment | Worker | D1 database | Public origin |
 |---|---|---|---|
-| Preview | `encounterizer-main` version preview | `encounterizer-preview` | version preview URL |
+| Preview | `encounterizer-preview` | `encounterizer-preview` | preview `workers.dev` URL and its version previews |
 | Staging | `encounterizer-stg` | `encounterizer-stg` | staging `workers.dev` URL |
 | Production | `encounterizer-main` | `encounterizer-prod` | `encounterizer.com` and `www.encounterizer.com` |
 
@@ -48,6 +48,9 @@ Generate a distinct, cryptographically random Better Auth secret for each
 environment (at least 32 bytes) and enter it through Wrangler's encrypted
 secret prompt. Do not place a value in source, shell history, logs, or a chat.
 
+The top-level command targets the `encounterizer-preview` Worker; production
+secrets are only ever written with `--env production`.
+
 ```sh
 npx wrangler secret put BETTER_AUTH_SECRET
 npx wrangler secret put BETTER_AUTH_SECRET --env staging
@@ -58,7 +61,7 @@ Create the Turnstile widget named `Encounterizer identity` with the actions
 `signup`, `password-reset`, and `invitation-accept`. Its hostname set is:
 
 - `localhost` and `127.0.0.1` for the local widget configuration only;
-- the version-preview/staging Worker hostnames;
+- the preview (`encounterizer-preview`) and staging (`encounterizer-stg`) Worker hostnames;
 - `encounterizer.com` and `www.encounterizer.com` for production.
 
 Commit each non-secret site key as `TURNSTILE_SITE_KEY` in the appropriate

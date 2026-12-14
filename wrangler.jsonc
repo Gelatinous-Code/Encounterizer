@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "encounterizer-main",
+  "name": "encounterizer-preview",
   "main": "worker.ts",
   "compatibility_date": "2026-08-01",
   "compatibility_flags": ["nodejs_compat"],
@@ -44,11 +44,11 @@
   "vars": {
     "APP_ENV": "preview",
     "AUTH_EMAIL_ENABLED": "true",
-    "AUTH_ORIGIN": "https://encounterizer-main.dnd-new-dawn-guild-assistant.workers.dev",
-    "AUTH_ALLOWED_HOSTS": "encounterizer-main.dnd-new-dawn-guild-assistant.workers.dev,*.encounterizer-main.dnd-new-dawn-guild-assistant.workers.dev",
-    "AUTH_TRUSTED_ORIGINS": "https://encounterizer-main.dnd-new-dawn-guild-assistant.workers.dev",
+    "AUTH_ORIGIN": "https://encounterizer-preview.dnd-new-dawn-guild-assistant.workers.dev",
+    "AUTH_ALLOWED_HOSTS": "encounterizer-preview.dnd-new-dawn-guild-assistant.workers.dev,*-encounterizer-preview.dnd-new-dawn-guild-assistant.workers.dev",
+    "AUTH_TRUSTED_ORIGINS": "https://encounterizer-preview.dnd-new-dawn-guild-assistant.workers.dev",
     "TURNSTILE_SITE_KEY": "0x4AAAAAAEEreFYzlPPs90Mw",
-    "TURNSTILE_HOSTNAMES": "encounterizer-main.dnd-new-dawn-guild-assistant.workers.dev"
+    "TURNSTILE_HOSTNAMES": "encounterizer-preview.dnd-new-dawn-guild-assistant.workers.dev"
   },
   "env": {
     "local": {

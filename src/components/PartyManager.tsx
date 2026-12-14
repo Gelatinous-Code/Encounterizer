@@ -59,6 +59,7 @@ import {
 } from '@/lib/party';
 import PartyMemberEditor from '@/components/PartyMemberEditor';
 import PartyPersistenceStatus from '@/components/PartyPersistenceStatus';
+import PartySourcePicker from '@/components/PartySourcePicker';
 
 type StarterKind = 'quick' | 'empty';
 type PartyStarterSelection =
@@ -114,7 +115,9 @@ export default function PartyManager() {
     hydrated,
     status,
     updateLibrary,
+    source,
   } = usePartyLibrary();
+  const inCampaign = source?.kind === 'campaign';
   const activeParty = library ? getActiveParty(library) : null;
   const availableParties = useMemo(
     () => library?.parties.filter((party) => party.archivedAt === undefined) ?? [],
@@ -383,11 +386,14 @@ export default function PartyManager() {
   if (!library) {
     return (
       <>
+        <PartySourcePicker />
         <PartyPersistenceStatus />
         <section className="workflow-shell">
           <h2 className="text-2xl">Your Party Library could not be opened</h2>
           <p className="mt-2 text-sm text-[var(--text-2)]">
-            Nothing was overwritten. Retry browser storage above before creating or editing a party.
+            {inCampaign
+              ? 'Nothing was overwritten. Retry above, or choose where parties are saved.'
+              : 'Nothing was overwritten. Retry browser storage above before creating or editing a party.'}
           </p>
         </section>
       </>
@@ -396,6 +402,7 @@ export default function PartyManager() {
 
   return (
     <div className="space-y-6">
+      <PartySourcePicker disabled={saving} />
       <PartyPersistenceStatus errorsOnly />
 
       <section className="workflow-shell" aria-labelledby="party-choose-heading">

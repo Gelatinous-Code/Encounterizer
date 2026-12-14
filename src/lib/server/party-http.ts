@@ -12,8 +12,8 @@ const IF_MATCH_PATTERN = /^(?:W\/)?"([^":]+):(\d{1,15})"$/;
 
 /**
  * CF-3 ships dark: the routes behave as if they do not exist until an
- * environment sets CLOUD_PARTIES_ENABLED="true". CF-3.3 turns it on together
- * with the Cloud Party UI.
+ * environment sets CLOUD_PARTIES_ENABLED="true". The Cloud Party UI reads the
+ * same flag, so both switch on together in a reviewed rollout change.
  */
 export function requireCloudPartiesEnabled(env: AppEnv): void {
   if (env.CLOUD_PARTIES_ENABLED !== 'true') {

@@ -9,7 +9,8 @@ const config = JSON.parse(
   readFileSync(fileURLToPath(new URL('../../../wrangler.jsonc', import.meta.url)), 'utf8'),
 ) as WranglerConfig;
 
-// CF-3.1/3.2 merge dark. CF-3.3 flips this together with the Cloud Party UI.
+// CF-3 ships dark. A separate, reviewed change turns staging and production on
+// after CF-2 is active in production (#274).
 describe('cloud party rollout gate', () => {
   it.each(['production', 'staging'])('keeps the party API off in %s', (name) => {
     expect(config.env?.[name]?.vars?.CLOUD_PARTIES_ENABLED).toBeUndefined();

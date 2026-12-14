@@ -1,10 +1,14 @@
 # CF-3 cloud party schema and service
 
 - **Owner:** Encounterizer maintainers (`@Daren9m` until delegated)
-- **Covers:** CF-3.1 (party schema) and CF-3.2 (server domain service)
+- **Covers:** CF-3.1 (party schema), CF-3.2 (server domain service), CF-3.3
+  (Cloud Party UI), and CF-3.4 (client concurrency contract)
 - **Rollout state:** merged dark. The API returns `404` unless the Worker has
   `CLOUD_PARTIES_ENABLED="true"`. Only `env.local` (and the Workers test pool)
-  sets it. CF-3.3 turns it on together with the Cloud Party UI.
+  sets it. The UI reads the same flag from `/api/v1/auth/config`, so with the
+  flag off every visitor keeps the browser Party Library. Staging and
+  production are switched on in a separate, reviewed config change once CF-2
+  is active in production.
 
 ## Data model (`migrations/0003_cf3_parties_characters.sql`)
 
@@ -51,6 +55,44 @@ unless that is exactly one more than the stored revision, so of two
 simultaneous saves from the same revision exactly one commits and the other
 gets `412`. There is no last-write-wins path.
 
+## Cloud Party UI (CF-3.3) and client concurrency (CF-3.4)
+
+`usePartyLibrary` is still the single entry point for every tool, and its
+`updateLibrary(transform)` contract is unchanged. What it reads from now
+depends on `src/app/hooks/party-source.ts`:
+
+| Situation | Party Library source |
+|---|---|
+| Flag off, API unreachable, or signed out | Browser (IndexedDB), as before |
+| Signed in, owner or DM of at least one campaign | That campaign in D1 (`src/lib/cloud-party-repository.ts`) |
+| Signed in, chose "This browser only" | Browser |
+
+The picker at the top of `/party` switches sources. The remembered choice is a
+per-device UI preference in `localStorage`; it holds no party data. Player-only
+campaigns are not offered because the role cannot write parties.
+
+The cloud repository keeps only the last committed server copy of each party
+in memory. An edit is shown optimistically, then turned into per-party
+commands: `POST` (new party, with a fresh `Idempotency-Key`), `PUT` (changed
+party, with `If-Match` set to the revision this client last read), or
+`DELETE` (removed party, also with `If-Match`). Switching the active party is
+local and sends nothing. On success the view adopts the server's response,
+including server-assigned party and character IDs.
+
+On `412` the client discards its optimistic copy, reloads that party, and shows
+"This party changed somewhere else" with the latest version on screen. It never
+retries the stale write, so a commit from another device is never overwritten;
+the DM reapplies the edit against the fresh revision. A party deleted on
+another device is reported the same way and is not recreated. Any other
+failure rolls the view back to the committed server state. Tabs and devices
+pick up each other's changes when the page regains focus or visibility.
+
+Benched characters (`isActive = false`) have no roster equivalent in the tools
+yet, so the client hides them and sends them back unchanged on every write.
+
+Unit tests: `src/lib/__tests__/cloud-party-repository.test.ts` (fake server
+with revisions) and `src/app/__tests__/party-source.test.ts`.
+
 ## Recovering a deleted party
 
 Until CF-3.6 ships a reviewed runbook, an operator can restore a party that was
@@ -71,4 +113,4 @@ replay, character adoption, the player projection, `If-Match` enforcement,
 stale and simultaneous writes, the trigger below the service, archive,
 account-deletion attribution, soft delete, and audit rows.
 `src/lib/server/party-rollout.test.ts` fails if staging, preview, or production
-config turns the API on before CF-3.3.
+config turns the API on before the reviewed rollout change.

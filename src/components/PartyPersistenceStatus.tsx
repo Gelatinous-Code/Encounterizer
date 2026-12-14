@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircle2, Database, LoaderCircle, TriangleAlert } from 'lucide-react';
+import { CheckCircle2, Cloud, Database, LoaderCircle, TriangleAlert } from 'lucide-react';
 import { usePartyLibrary } from '@/app/hooks/usePartyLibrary';
 
 export default function PartyPersistenceStatus({
@@ -10,7 +10,8 @@ export default function PartyPersistenceStatus({
   errorsOnly?: boolean;
   hideErrors?: boolean;
 }) {
-  const { status, error, retryPartyStorage } = usePartyLibrary();
+  const { status, error, retryPartyStorage, source } = usePartyLibrary();
+  const campaignName = source?.kind === 'campaign' ? source.campaignName : null;
 
   if (status === 'error' || status === 'unavailable') {
     if (hideErrors) return null;
@@ -21,17 +22,19 @@ export default function PartyPersistenceStatus({
       >
         <span className="inline-flex items-center gap-2 font-semibold text-[var(--text-1)]">
           <TriangleAlert size={15} aria-hidden="true" />
-          Party changes are not being saved
+          {error?.code === 'conflict'
+            ? 'This party changed somewhere else'
+            : 'Party changes are not being saved'}
         </span>
         <span className="min-w-0 flex-1 text-[var(--text-2)]">
-          {error?.message ?? 'Browser storage is unavailable.'}
+          {error?.message ?? (campaignName ? 'The campaign could not be reached.' : 'Browser storage is unavailable.')}
         </span>
         <button
           type="button"
           className="btn-ghost min-h-11 px-3 py-2 text-xs"
           onClick={() => void retryPartyStorage()}
         >
-          Retry
+          {error?.code === 'conflict' ? 'Reload' : 'Retry'}
         </button>
       </div>
     );
@@ -50,10 +53,14 @@ export default function PartyPersistenceStatus({
         <LoaderCircle size={14} className="animate-spin" aria-hidden="true" />
       ) : status === 'saved' ? (
         <CheckCircle2 size={14} aria-hidden="true" />
+      ) : campaignName ? (
+        <Cloud size={14} aria-hidden="true" />
       ) : (
         <Database size={14} aria-hidden="true" />
       )}
-      {loading ? 'Loading saved party…' : saving ? 'Saving party locally…' : 'Party saved in this browser'}
+      {campaignName
+        ? loading ? 'Loading campaign parties…' : saving ? `Saving to ${campaignName}…` : `Party saved to ${campaignName}`
+        : loading ? 'Loading saved party…' : saving ? 'Saving party locally…' : 'Party saved in this browser'}
     </p>
   );
 }

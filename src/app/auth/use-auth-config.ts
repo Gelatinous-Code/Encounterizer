@@ -7,6 +7,7 @@ export type AuthRuntimeConfig = {
   emailVerificationRequired: boolean;
   googleEnabled: boolean;
   turnstileSiteKey: string | null;
+  cloudPartiesEnabled?: boolean;
 };
 
 export function useAuthConfig(): {

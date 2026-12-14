@@ -6,5 +6,7 @@ export async function GET(request: Request): Promise<Response> {
     emailVerificationRequired: env.AUTH_EMAIL_ENABLED === 'true',
     googleEnabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
     turnstileSiteKey: env.TURNSTILE_SITE_KEY ?? null,
+    // CF-3 rollout gate, so the Party Library knows whether to offer campaigns.
+    cloudPartiesEnabled: env.CLOUD_PARTIES_ENABLED === 'true',
   }));
 }

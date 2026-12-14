@@ -52,4 +52,12 @@ describe('OpenNext application in workerd', () => {
     expect(html).toContain('System status');
     expect(html).toContain('local');
   });
+
+  it('tells the Party Library whether campaign parties are on', async () => {
+    const response = await request('/api/v1/auth/config');
+    const body = await response.json<{ cloudPartiesEnabled: boolean }>();
+
+    expect(response.status).toBe(200);
+    expect(body.cloudPartiesEnabled).toBe(true);
+  });
 });

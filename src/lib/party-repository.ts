@@ -19,6 +19,11 @@ export type PartyStorageErrorCode =
   | 'future-version'
   | 'aborted'
   | 'save-failed'
+  // Cloud campaign parties (CF-3.3/3.4).
+  | 'conflict'
+  | 'unauthorized'
+  | 'forbidden'
+  | 'network'
   | 'unknown';
 
 export class PartyStorageError extends Error {

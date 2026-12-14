@@ -38,7 +38,7 @@ export async function POST(request: Request, context: RouteContext): Promise<Res
     const idempotencyKey = requireIdempotencyKey(request);
     const input = partyInputSchema.parse(await readJsonBody(request));
     // An exact replay returns the original status and representation.
-    const { party } = await createParty({
+    const { party, replayed } = await createParty({
       db: env.DB,
       actorUserId: principal.userId,
       campaignId,
@@ -46,6 +46,6 @@ export async function POST(request: Request, context: RouteContext): Promise<Res
       idempotencyKey,
       requestId,
     });
-    return partyResponse(party, { status: 201, location: true });
+    return partyResponse(party, { status: 201, location: true, replayed });
   });
 }

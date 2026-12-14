@@ -147,6 +147,7 @@ describe.sequential('CF-3 cloud parties: tenancy and revisions', () => {
     characterIds = party.characters.map((character) => character.id);
 
     expect(response.headers.get('etag')).toBe(etag(party.id, 1));
+    expect(response.headers.get('idempotent-replayed')).toBeNull();
     expect(response.headers.get('location')).toBe(partyPath(campaignId, party.id));
     expect(party).toMatchObject({ campaignId, name: 'The Lanternbearers', revision: 1, archivedAt: null });
     expect(party.characters.map((character) => character.name)).toEqual(['Brindle', 'Quill', 'Tamsin']);
@@ -167,6 +168,7 @@ describe.sequential('CF-3 cloud parties: tenancy and revisions', () => {
       characters: [brindle, quill, tamsin],
     }, 'create-lanternbearers');
     expect(replay.status).toBe(201);
+    expect(replay.headers.get('idempotent-replayed')).toBe('true');
     expect((await replay.json<PartyResponse>()).party.id).toBe(partyId);
 
     const count = await db.prepare('SELECT count(*) AS count FROM party WHERE campaignId = ?1')

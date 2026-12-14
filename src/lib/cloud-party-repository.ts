@@ -259,7 +259,7 @@ export function createCloudPartyRepository(
     for (const profile of candidate.parties) {
       const previous = committed.get(profile.id);
       if (!previous) {
-        const created = await api.create(profileToCloudInput(profile), createKey());
+        const { party: created } = await api.create(profileToCloudInput(profile), createKey());
         committed.set(created.id, created);
         idMap.set(profile.id, created.id);
         continue;

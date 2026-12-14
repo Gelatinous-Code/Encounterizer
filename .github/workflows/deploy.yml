@@ -6,10 +6,10 @@ on:
   workflow_dispatch:
     inputs:
       promote_to_production:
-        description: Promote the staging-verified artifact to production
+        description: Promote to production after staging passes (untick for staging only)
         required: true
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: read
@@ -81,7 +81,11 @@ jobs:
           retention-days: 14
 
   production:
-    if: github.event_name == 'workflow_dispatch' && inputs.promote_to_production
+    # Promotion is automatic once staging deploys and its readiness smoke test
+    # passes. Without a staging URL there is no smoke test, so never promote.
+    if: >-
+      vars.CLOUDFLARE_STAGING_URL != ''
+      && (github.event_name == 'push' || inputs.promote_to_production)
     needs: staging
     runs-on: ubuntu-latest
     environment: production

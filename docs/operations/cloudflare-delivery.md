@@ -12,7 +12,7 @@
 | Local | `encounterizer-local` | `APP_ENV=local` | Local emulation and committed fixtures only |
 | Pull-request preview | `encounterizer-preview` (and its version previews) | `APP_ENV=preview` | Own Worker, secrets, and preview D1; never shares a Worker with production |
 | Staging | `encounterizer-stg` | `APP_ENV=staging` | Dedicated non-production bindings and secrets only |
-| Production | `encounterizer-main` | `APP_ENV=production` | Production bindings and secrets only; receives an approved version promotion |
+| Production | `encounterizer-main` | `APP_ENV=production` | Production bindings and secrets only; receives the staging-verified artifact automatically |
 
 Bindings are repeated in every named Wrangler environment because binding and
 `vars` configuration is not inherited. Future D1, R2, KV, Queue, and Durable
@@ -84,24 +84,28 @@ registration and recovery on
 ## Staging and production
 
 `.github/workflows/deploy.yml` builds once, tests the generated artifact inside
-workerd, deploys it to staging, and retains that exact artifact for an optional
-production promotion.
+workerd, deploys it to staging, smoke-tests staging, and then promotes that
+exact artifact to production automatically.
 
-`.github/workflows/deploy.yml` is the canonical promotion path for staging and
-production. Configure these GitHub controls before enabling automatic staging
+Configure these GitHub controls before enabling automatic staging
 delivery:
 
 - Repository variable `CLOUDFLARE_DELIVERY_ENABLED=true`.
 - Staging environment secrets `CLOUDFLARE_ACCOUNT_ID` and a least-privilege
   `CLOUDFLARE_API_TOKEN` allowed to deploy `encounterizer-stg`.
 - Production environment secrets with production-only deployment access.
-- Optional `CLOUDFLARE_STAGING_URL` and `CLOUDFLARE_PRODUCTION_URL` variables for
-  post-deploy readiness smoke tests.
-- Required reviewers on the GitHub `production` environment.
+- `CLOUDFLARE_STAGING_URL` (required for production promotion) and
+  `CLOUDFLARE_PRODUCTION_URL` variables for post-deploy readiness smoke tests.
+- No required reviewers on the GitHub `production` environment; promotion is
+  gated by the automated staging checks. Restrict the environment to the
+  `main` branch so other refs cannot use production credentials.
 
-A push to `main` deploys staging when delivery is enabled. Production is only
-available through a manual workflow dispatch with `promote_to_production=true`;
-the protected environment approval is the promotion gate. Each smoke test
+A push to `main` deploys staging when delivery is enabled and, once the staging
+readiness smoke test passes, promotes the same artifact to production with no
+manual step. Production is skipped if any staging step fails or
+`CLOUDFLARE_STAGING_URL` is unset. A manual workflow dispatch redeploys the
+current commit the same way; untick `promote_to_production` for a staging-only
+run. Each smoke test
 requires readiness to report the expected `environment` and every check as
 `pass`, then writes the Git SHA and Worker version to the run summary as the
 deployment record.

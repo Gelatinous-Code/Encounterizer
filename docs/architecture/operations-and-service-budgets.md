@@ -12,7 +12,7 @@
 | Local | `encounterizer-local` through Wrangler/Miniflare | Local bindings and seeded fixtures only | Developer checks |
 | Pull request | `encounterizer-preview` version preview | Ephemeral or test-only resources; authentication providers use preview callbacks; never production bindings | Automated version upload after checks; never promoted automatically |
 | Staging | `encounterizer-stg` | Dedicated non-production D1, R2, KV, queues, DO namespaces, secrets, hostnames, and test accounts | Main-branch deployment; smoke and migration checks |
-| Production | `encounterizer-main` | Dedicated production bindings and secrets with least-privilege CI access | Protected environment approval after staging |
+| Production | `encounterizer-main` | Dedicated production bindings and secrets with least-privilege CI access | Automatic promotion after staging smoke tests pass |
 
 Resource names use `encounterizer-<env>-<purpose>`, for example
 `encounterizer-prod-app`, `encounterizer-prod-primary`, and
@@ -34,7 +34,8 @@ required account and resources.
 
 1. Build and test the exact OpenNext artifact once.
 2. Apply forward-tested staging migrations, deploy staging, and run smoke tests.
-3. Require approval for production schema/deployment.
+3. Promote to production automatically only when every staging step and the
+   staging readiness smoke test pass; merging to `main` is the human gate.
 4. Apply backward-compatible production migrations before code that requires
    them. Destructive cleanup waits until the prior release cannot run.
 5. Roll back code by promoting the last known-good Worker version. Database

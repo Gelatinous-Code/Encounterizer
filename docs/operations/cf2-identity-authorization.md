@@ -111,7 +111,7 @@ npm run cf:d1:migrate:staging
 npm run cf:deploy:staging
 ```
 
-Staging must pass all of these checks before production approval:
+Staging must pass all of these checks before such a change reaches production:
 
 1. `/api/v1/system/readiness` reports every check as `pass`.
 2. Registration requires Turnstile, sends verification email, and unverified
@@ -122,8 +122,10 @@ Staging must pass all of these checks before production approval:
 5. A second account receives private `404` responses for another campaign ID.
 6. Account export downloads JSON and account deletion blocks active ownership.
 
-Production migration and deployment are protected manual-promotion steps in
-`.github/workflows/deploy.yml`. Do not run `cf:d1:migrate:production` or
+Production migration and deployment run automatically in
+`.github/workflows/deploy.yml` after the staging readiness smoke test passes.
+The readiness check does not exercise these flows, so run the staging checks
+above before merging an authentication, tenancy, or migration change. Do not run `cf:d1:migrate:production` or
 `cf:deploy:production` as part of pull-request validation.
 
 ## Security enforcement evidence

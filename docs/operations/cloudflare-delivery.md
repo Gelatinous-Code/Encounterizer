@@ -10,7 +10,7 @@
 | Target | Worker | Runtime variable | Persistent-data rule |
 |---|---|---|---|
 | Local | `encounterizer-local` | `APP_ENV=local` | Local emulation and committed fixtures only |
-| Pull-request preview | `encounterizer-main` version preview | `APP_ENV=preview` | No production bindings or data; never promoted automatically |
+| Pull-request preview | `encounterizer-preview` (and its version previews) | `APP_ENV=preview` | Own Worker, secrets, and preview D1; never shares a Worker with production |
 | Staging | `encounterizer-stg` | `APP_ENV=staging` | Dedicated non-production bindings and secrets only |
 | Production | `encounterizer-main` | `APP_ENV=production` | Production bindings and secrets only; receives an approved version promotion |
 
@@ -53,10 +53,13 @@ supported Next/OpenNext line accepts Sharp 0.35 or later.
 
 ## Pull-request previews
 
-The repository-connected Cloudflare Worker is `encounterizer-main`. Pull-request
-builds upload non-production versions to that Worker without promoting them. In
-**Workers & Pages → encounterizer-main → Settings → Build**, use these committed
-commands:
+The repository-connected Cloudflare Worker (Workers Builds) is
+`encounterizer-preview`, the top-level Wrangler name. It is deliberately a
+separate Worker from production: Worker secrets are shared by every version of
+a Worker, so preview versions uploaded to `encounterizer-main` would run
+unreviewed pull-request code with production's `BETTER_AUTH_SECRET` and
+`TURNSTILE_SECRET`. In **Workers & Pages → encounterizer-preview → Settings →
+Build**, use these committed commands:
 
 | Setting | Value |
 |---|---|
@@ -65,11 +68,18 @@ commands:
 | Non-production deploy command | `npm run cf:upload:preview` |
 | Production branch | `main` |
 
-Uploading a version produces a versioned preview URL without promoting it to a
-live production deployment. Pull-request previews and production are immutable
-versions of the same Worker; only the protected production job may promote a
-version to active traffic. The Worker name in the dashboard must remain equal
-to the top-level Wrangler name (`encounterizer-main`).
+Uploading a version produces a versioned preview URL
+(`<version-prefix>-encounterizer-preview.<subdomain>.workers.dev`) without
+changing that Worker's active deployment. Workers Builds is **never** connected
+to `encounterizer-main`; `.github/workflows/deploy.yml` is the only path that
+deploys production. The Worker name in the dashboard must remain equal to the
+top-level Wrangler name (`encounterizer-preview`), and `npm run deploy` (no
+environment) therefore targets the preview Worker, never production.
+
+Preview authentication accepts the stable preview hostname and version-preview
+hostnames. Turnstile verification only accepts the stable hostname, so test
+registration and recovery on
+`https://encounterizer-preview.dnd-new-dawn-guild-assistant.workers.dev`.
 
 ## Staging and production
 
@@ -77,7 +87,9 @@ to the top-level Wrangler name (`encounterizer-main`).
 workerd, deploys it to staging, and retains that exact artifact for an optional
 production promotion.
 
-Configure these GitHub controls before enabling automatic staging delivery:
+`.github/workflows/deploy.yml` is the canonical promotion path for staging and
+production. Configure these GitHub controls before enabling automatic staging
+delivery:
 
 - Repository variable `CLOUDFLARE_DELIVERY_ENABLED=true`.
 - Staging environment secrets `CLOUDFLARE_ACCOUNT_ID` and a least-privilege
@@ -89,7 +101,29 @@ Configure these GitHub controls before enabling automatic staging delivery:
 
 A push to `main` deploys staging when delivery is enabled. Production is only
 available through a manual workflow dispatch with `promote_to_production=true`;
-the protected environment approval is the promotion gate.
+the protected environment approval is the promotion gate. Each smoke test
+requires readiness to report the expected `environment` and every check as
+`pass`, then writes the Git SHA and Worker version to the run summary as the
+deployment record.
+
+## Preview Worker cutover (one time)
+
+Until this cutover is done, `encounterizer-main` still carries Workers Builds
+preview versions and may hold a secret that was written by a top-level
+`wrangler secret put` (which used to target `encounterizer-main`).
+
+1. In Workers & Pages, create a Worker from the GitHub repository named
+   `encounterizer-preview` with the build settings above.
+2. In **encounterizer-main → Settings → Build**, disconnect the repository so no
+   further preview versions are uploaded to the production Worker.
+3. Provision preview secrets on the new Worker:
+   `npx wrangler secret put BETTER_AUTH_SECRET` and
+   `npx wrangler secret put TURNSTILE_SECRET` (top level now means preview).
+4. Rotate production's secrets with fresh values using
+   `--env production`, because the previous preview and production secrets
+   may have been the same Worker secret.
+5. Add `encounterizer-preview.dnd-new-dawn-guild-assistant.workers.dev` to the
+   Turnstile widget hostnames.
 
 ## CF-1 staging verification
 

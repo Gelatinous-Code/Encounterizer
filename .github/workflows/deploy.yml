@@ -54,7 +54,21 @@ jobs:
 
       - name: Smoke-test staging
         if: vars.CLOUDFLARE_STAGING_URL != ''
-        run: curl --fail --retry 4 --retry-all-errors "${{ vars.CLOUDFLARE_STAGING_URL }}/api/v1/system/readiness"
+        env:
+          READINESS_URL: ${{ vars.CLOUDFLARE_STAGING_URL }}/api/v1/system/readiness
+          EXPECTED_ENVIRONMENT: staging
+        run: |
+          body=$(curl --fail --silent --show-error --retry 4 --retry-all-errors "$READINESS_URL")
+          echo "$body" | jq .
+          test "$(echo "$body" | jq -r .environment)" = "$EXPECTED_ENVIRONMENT"
+          test "$(echo "$body" | jq -r '[.checks[].status] | all(. == "pass")')" = "true"
+          {
+            echo "### Staging readiness"
+            echo ""
+            echo "- Git SHA: \`${GITHUB_SHA}\`"
+            echo "- Worker version: \`$(echo "$body" | jq -r .version)\`"
+            echo "- Checks: $(echo "$body" | jq -r '.checks | keys | join(", ")')"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Retain verified artifact for promotion
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -98,4 +112,18 @@ jobs:
 
       - name: Smoke-test production
         if: vars.CLOUDFLARE_PRODUCTION_URL != ''
-        run: curl --fail --retry 4 --retry-all-errors "${{ vars.CLOUDFLARE_PRODUCTION_URL }}/api/v1/system/readiness"
+        env:
+          READINESS_URL: ${{ vars.CLOUDFLARE_PRODUCTION_URL }}/api/v1/system/readiness
+          EXPECTED_ENVIRONMENT: production
+        run: |
+          body=$(curl --fail --silent --show-error --retry 4 --retry-all-errors "$READINESS_URL")
+          echo "$body" | jq .
+          test "$(echo "$body" | jq -r .environment)" = "$EXPECTED_ENVIRONMENT"
+          test "$(echo "$body" | jq -r '[.checks[].status] | all(. == "pass")')" = "true"
+          {
+            echo "### Production readiness"
+            echo ""
+            echo "- Git SHA: \`${GITHUB_SHA}\`"
+            echo "- Worker version: \`$(echo "$body" | jq -r .version)\`"
+            echo "- Checks: $(echo "$body" | jq -r '.checks | keys | join(", ")')"
+          } >> "$GITHUB_STEP_SUMMARY"

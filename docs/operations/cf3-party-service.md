@@ -2,8 +2,8 @@
 
 - **Owner:** Encounterizer maintainers (`@Daren9m` until delegated)
 - **Covers:** CF-3.1 (party schema), CF-3.2 (server domain service), CF-3.3
-  (Cloud Party UI), CF-3.4 (client concurrency contract), and CF-3.5
-  (browser party import)
+  (Cloud Party UI), CF-3.4 (client concurrency contract), CF-3.5
+  (browser party import), and CF-3.6 (backup and recovery)
 - **Rollout state:** merged dark. The API returns `404` unless the Worker has
   `CLOUD_PARTIES_ENABLED="true"`. Only `env.local` (and the Workers test pool)
   sets it. The UI reads the same flag from `/api/v1/auth/config`, so with the
@@ -123,17 +123,10 @@ touching normal use.
 
 The browser copies are never modified or deleted by the import.
 
-## Recovering a deleted party
+## Backup and recovery
 
-Until CF-3.6 ships a reviewed runbook, an operator can restore a party that was
-deleted by mistake with a single statement. The guard trigger only watches the
-`revision` column, so clearing `deletedAt` alone is allowed:
-
-```sql
-UPDATE party SET deletedAt = NULL WHERE id = '<partyId>' AND campaignId = '<campaignId>';
-```
-
-The next client edit must still present the party's current revision.
+Restore drills, undeleting a party, and rolling one party back to a snapshot
+are in the [CF-3.6 backup and recovery runbook](cf3-party-backup-recovery.md).
 
 ## Tests
 

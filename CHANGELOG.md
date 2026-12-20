@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.6.0](https://github.com/Gelatinous-Code/Encounterizer/compare/v1.5.0...v1.6.0) (2026-12-20)
+
+
+### Features
+
+* **ops:** D1 restore drill and single-party recovery runbook ([70ad567](https://github.com/Gelatinous-Code/Encounterizer/commit/70ad5677fd33302ba65688e5d6c47ad8f7fa71da)), closes [#233](https://github.com/Gelatinous-Code/Encounterizer/issues/233)
+* **party:** cloud Party Library UI with revision-checked saves ([a99c3ea](https://github.com/Gelatinous-Code/Encounterizer/commit/a99c3ea2cec9d646958cd99e00a1a318ade53fd4)), closes [#230](https://github.com/Gelatinous-Code/Encounterizer/issues/230) [#231](https://github.com/Gelatinous-Code/Encounterizer/issues/231)
+* **party:** import Marchwarden guild party files ([d799990](https://github.com/Gelatinous-Code/Encounterizer/commit/d799990882aa459afabb102963258e0a73cfd641))
+* **party:** import Marchwarden guild party files ([e1d09af](https://github.com/Gelatinous-Code/Encounterizer/commit/e1d09afeb0e9aec2801643773bd079eb2100caa3))
+* **party:** one-time import of browser parties into a campaign ([a3d18ff](https://github.com/Gelatinous-Code/Encounterizer/commit/a3d18ff0ae787f88c4193617d8e4f7c38e941890)), closes [#232](https://github.com/Gelatinous-Code/Encounterizer/issues/232)
+
+
+### Bug Fixes
+
+* regenerate Cloudflare runtime types ([e62d9ea](https://github.com/Gelatinous-Code/Encounterizer/commit/e62d9ea523ff7ebca1c02b01b23be3f634e18238))
+
 ## [1.5.0](https://github.com/Gelatinous-Code/Encounterizer/compare/v1.4.4...v1.5.0) (2026-12-12)
 
 

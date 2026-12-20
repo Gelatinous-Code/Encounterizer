@@ -59,6 +59,7 @@ import {
 } from '@/lib/party';
 import PartyMemberEditor from '@/components/PartyMemberEditor';
 import PartyPersistenceStatus from '@/components/PartyPersistenceStatus';
+import PartyBrowserImport from '@/components/PartyBrowserImport';
 import PartySourcePicker from '@/components/PartySourcePicker';
 
 type StarterKind = 'quick' | 'empty';
@@ -403,6 +404,9 @@ export default function PartyManager() {
   return (
     <div className="space-y-6">
       <PartySourcePicker disabled={saving} />
+      {source?.kind === 'campaign' && (
+        <PartyBrowserImport campaignId={source.campaignId} campaignName={source.campaignName} />
+      )}
       <PartyPersistenceStatus errorsOnly />
 
       <section className="workflow-shell" aria-labelledby="party-choose-heading">

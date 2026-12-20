@@ -2,7 +2,8 @@
 
 - **Owner:** Encounterizer maintainers (`@Daren9m` until delegated)
 - **Covers:** CF-3.1 (party schema), CF-3.2 (server domain service), CF-3.3
-  (Cloud Party UI), and CF-3.4 (client concurrency contract)
+  (Cloud Party UI), CF-3.4 (client concurrency contract), CF-3.5
+  (browser party import), and CF-3.6 (backup and recovery)
 - **Rollout state:** merged dark. The API returns `404` unless the Worker has
   `CLOUD_PARTIES_ENABLED="true"`. Only `env.local` (and the Workers test pool)
   sets it. The UI reads the same flag from `/api/v1/auth/config`, so with the
@@ -92,6 +93,35 @@ yet, so the client hides them and sends them back unchanged on every write.
 
 Unit tests: `src/lib/__tests__/cloud-party-repository.test.ts` (fake server
 with revisions) and `src/app/__tests__/party-source.test.ts`.
+
+## Browser party import (CF-3.5)
+
+In campaign mode, `/party` shows **Bring parties from this browser**
+(`src/components/PartyBrowserImport.tsx`, logic in
+`src/lib/party-cloud-import.ts`). It is a temporary migration path: nothing
+else imports these two files, so deleting them removes the feature without
+touching normal use.
+
+1. **Preview.** The browser Party Library is read without writing anything
+   (the IndexedDB document, or the legacy localStorage roster when there is
+   no document). A future-version or invalid document imports nothing and
+   says why. Active parties are preselected; archived ones are listed but
+   unselected.
+2. **Import.** Each chosen party is sent as a normal create. Its
+   `Idempotency-Key` is a hash of the campaign, the browser party ID, and the
+   party content, so repeating an identical import (double click, retry,
+   second tab) returns the existing party instead of a duplicate; the server
+   marks such a response with `Idempotent-Replayed: true`. The server's Zod
+   schema validates every party again. A failure stops the run and keeps the
+   parties already imported.
+3. **Undo.** Right after an import, **Undo this import** deletes only parties
+   this run created (never replays of an earlier import), each with `If-Match`
+   at the revision it was created at. A party someone has edited since is
+   kept and named in the result. Importing again after an undo works: the
+   spent key returns `409 IDEMPOTENCY_KEY_REUSED`, and the client retries
+   once with a fresh key.
+
+The browser copies are never modified or deleted by the import.
 
 ## Backup and recovery
 

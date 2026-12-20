@@ -59,6 +59,7 @@ export interface CloudPartyInput {
 
 export type CloudPartyErrorCode =
   | 'conflict'
+  | 'key-reused'
   | 'not-found'
   | 'unauthorized'
   | 'forbidden'
@@ -81,7 +82,8 @@ export class CloudPartyApiError extends Error {
 export interface CloudPartyApi {
   list(): Promise<CloudPartySummary[]>;
   get(partyId: string): Promise<CloudParty>;
-  create(input: CloudPartyInput, idempotencyKey: string): Promise<CloudParty>;
+  /** `replayed` is true when this key had already created the party. */
+  create(input: CloudPartyInput, idempotencyKey: string): Promise<{ party: CloudParty; replayed: boolean }>;
   update(partyId: string, revision: number, input: CloudPartyInput): Promise<CloudParty>;
   remove(partyId: string, revision: number): Promise<void>;
 }
@@ -94,6 +96,7 @@ export function cloudPartyEtag(partyId: string, revision: number): string {
 
 function codeForStatus(status: number, problemCode: string | undefined): CloudPartyErrorCode {
   if (status === 412 || problemCode === 'REVISION_CONFLICT') return 'conflict';
+  if (problemCode === 'IDEMPOTENCY_KEY_REUSED') return 'key-reused';
   if (status === 401) return 'unauthorized';
   if (status === 403) return 'forbidden';
   if (status === 404) return 'not-found';
@@ -174,7 +177,10 @@ export function createCloudPartyApi(
         headers: { 'idempotency-key': idempotencyKey },
         body: JSON.stringify(input),
       });
-      return (await response.json() as { party: CloudParty }).party;
+      return {
+        party: (await response.json() as { party: CloudParty }).party,
+        replayed: response.headers.get('idempotent-replayed') === 'true',
+      };
     },
     async update(partyId, revision, input) {
       const response = await send(partyPath(partyId), {

@@ -71,9 +71,12 @@ export function requireIdempotencyKey(request: Request): string {
 
 export function partyResponse(
   party: CloudParty,
-  options: { status?: number; location?: boolean } = {},
+  options: { status?: number; location?: boolean; replayed?: boolean } = {},
 ): Response {
   const headers: Record<string, string> = { etag: partyEtag(party.id, party.revision) };
+  // Lets a client tell "created now" from "this key already created it", e.g.
+  // so an import undo never deletes a party an earlier import made.
+  if (options.replayed) headers['idempotent-replayed'] = 'true';
   if (options.location) {
     headers.location = `/api/v1/campaigns/${party.campaignId}/parties/${party.id}`;
   }

@@ -29,6 +29,16 @@ describe('OpenNext application in workerd', () => {
     expect(response.headers.get('content-security-policy')).toContain("frame-ancestors 'none'");
   });
 
+  it('lets the Cloudflare Web Analytics beacon load and report', async () => {
+    const response = await request('/status');
+    const policy = response.headers.get('content-security-policy') ?? '';
+    const directives = policy.split(';').map((directive) => directive.trim().split(/\s+/));
+    const sources = (name: string) => directives.find(([key]) => key === name)?.slice(1);
+
+    expect(sources('script-src')).toContain('https://static.cloudflareinsights.com');
+    expect(sources('connect-src')).toContain("'self'");
+  });
+
   it('reports the local Cloudflare runtime as ready', async () => {
     const response = await request('/api/v1/system/readiness');
     const body = await response.json<{

@@ -18,7 +18,10 @@ const nextConfig = {
               "frame-ancestors 'none'",
               "img-src 'self' data: blob: https:",
               "object-src 'none'",
-              "script-src 'self' 'unsafe-inline'",
+              // Cloudflare injects its Web Analytics beacon at the edge from this
+              // host, under a versioned path. It reports to same-origin
+              // /cdn-cgi/rum, so connect-src needs no extra entry.
+              "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
               "style-src 'self' 'unsafe-inline'",
             ].join('; '),
           },

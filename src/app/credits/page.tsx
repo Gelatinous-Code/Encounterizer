@@ -74,8 +74,9 @@ export default function CreditsPage() {
           >
             MIT License
           </a>
-          . Everything runs in your browser — no accounts, no servers, no tracking, and your
-          imported custom monsters never leave your device.
+          . Everything runs in your browser — no accounts, no servers, and your
+          imported custom monsters never leave your device. Page visits are counted with Cloudflare
+          Web Analytics, which uses no cookies and does not identify you.
         </p>
         <p className="text-sm text-[var(--text-2)]">
           Built with Next.js, TypeScript, and Tailwind CSS.{' '}

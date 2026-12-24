@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.1](https://github.com/Gelatinous-Code/Encounterizer/compare/v1.6.0...v1.6.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **analytics:** allow the Cloudflare Web Analytics beacon ([21b9471](https://github.com/Gelatinous-Code/Encounterizer/commit/21b947177cf71830117d5b81ce68ed7bceb8fd49))
+* **analytics:** allow the Cloudflare Web Analytics beacon ([5400884](https://github.com/Gelatinous-Code/Encounterizer/commit/5400884de0b73e5b72f66899b5bf9722a8c30842))
+
 ## [1.6.0](https://github.com/Gelatinous-Code/Encounterizer/compare/v1.5.0...v1.6.0) (2026-12-20)
 
 
